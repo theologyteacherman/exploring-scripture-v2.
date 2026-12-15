@@ -1,0 +1,58 @@
+const games=[
+['Science vs Theology','2.1','ep1','Route falling questions to the method that can answer them.',3],
+['Modality Platformer','2.2','supercat','Leap between premises and unlock the door your evidence supports.',5],
+['Roots of Reason','2.2','ep2','Grow a family tree from philosophy to particular traditions.',3],
+['Bible Book Order','2.3','catreading','Reshelve all 73 books in the Catholic canon.',9],
+['Salvation History','3.2','act2','Restore five illustrated scenes and their boundaries in Scripture.',3],
+['Match the Literary Tools','3.3','cat_with_tools','Combine two lenses to uncover the meaning of each passage.',4],
+['The Pattern of Genesis 1','4.5','ep15','Turn the rings of the creation week to pair realms and inhabitants.',3],
+['Creation Days','4.5','day6','Find the hidden pairs and reconstruct the week from memory.',3],
+['Chaos vs Creation','4.9','tiamat','Compare a cosmic struggle with creation by divine command.',3],
+['Fall of the Angels','5.1','act1','Guide Michael through heaven and guard the garden against lies.',3],
+['The Definition','5.2','level1','Restore three mosaics about moral order, love and Christ.',3],
+['Walking in the Light','5.4','jesus','Stay in the light of Christ and bring others along the path.',5],
+['The Presumption','5.3','supercat','Pilot Icarus between the heat of pride and the sea.',4],
+['NDA Hallmarks Adventure','NDA','saintjulie','Plan a school day of service with Saint Julie and the faculty.',3],
+['Documentary Hypothesis','4.7','ep14','Deduce the proposed sources behind four anonymous scrolls.',3],
+['Collect the Sources','4.7','jacobs','Climb the archive and collect evidence for each JEDP portrait.',4],
+['Find the Literary Tools','3.4','cat','Explore a library maze and deliver the right lens to each reader.',4]]
+const id=+document.body.dataset.page,game=games[id],$=s=>document.querySelector(s),main=$('main'),pic=(x,alt='')=>'<img src="'+x+'.webp" alt="'+alt+'">',btn=(s,f,c='')=>'<button class="'+c+'" onclick="'+f+'">'+s+'</button>',arr=n=>Array.from({length:n},(_,i)=>i)
+function shuffle(a){let b=a.slice();for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+let saves={},audio,muted=true,level=0,moves=0,stop=()=>{},act,draw
+try{saves=JSON.parse(localStorage.esJourney||'{}')}catch{}
+let music
+function soundtrack(){
+ if(!music){
+ const theme=['Quantum','Pixel','Quantum','Classical','Path','Classical','Classical','Pixel','Quantum','Path','Classical','Path','Icarus','Hallway','Classical','Pixel','Hallway'][id]
+ music=new Audio(theme+'.mp3');music.loop=true;music.volume=.19
+ }
+ if(muted||document.hidden)music.pause()
+ else music.play().catch(()=>{})
+}
+document.addEventListener('visibilitychange',()=>{if(music)soundtrack()})
+function tone(good=true){if(muted||!window.AudioContext)return;audio=audio||new AudioContext();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=good?620:180;o.connect(g);g.connect(audio.destination);g.gain.value=.075;g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.22);o.start();o.stop(audio.currentTime+.24)}
+const nav=['Home','Games','Episodes','Listen','Tools','Contact','Music'],urls=['index.html','games.html','episodes.html','listen.html','tools.html','contact.html','music/index.html']
+$('header').innerHTML='<nav><a class=brand href=index.html>'+pic('cat-cursor')+' Exploring Scripture</a><div>'+nav.map((n,i)=>'<a class="'+((game?1:id-17)===i?'active':'')+'" href="'+urls[i]+'">'+n+'</a>').join('')+'</div></nav>'
+const count=i=>(saves[i]||[]).length,tag=i=>i===13?'NDA':'Lesson '+games[i][1]
+function cards(filter='All'){
+$('#cards').innerHTML=games.map(([name,u,img,d,n],i)=>filter==='All'||filter==='Unit '+u[0]||filter===u?'<a class="card" href="'+links[i]+'"><section>'+pic(img)+'<b>'+String(i+1).padStart(2,'0')+'</b></section><article><small>'+tag(i)+' · '+n+' levels</small><h3>'+name+'</h3><p>'+d+'</p><strong>'+(count(i)===n?'✓ Complete':count(i)?'Resume · '+count(i)+'/'+n:'Play now →')+'</strong></article></a>':'').join('')
+}
+function start(l){
+ stop();level=l;moves=0;act=null
+ main.innerHTML='<div class=bar><a href=games.html>← Games</a><small>'+tag(id)+'</small><select aria-label="Level" onchange="start(+this.value)">'+arr(game[4]).map(i=>'<option '+(l===i?'selected':'')+' value='+i+'>Level '+(i+1)+' / '+game[4]+(saves[id]?.includes(i)?' ✓':'')+'</option>').join('')+'</select>'+btn('Restart','start(level)')+btn(muted?'Sound off':'Sound on','muted=!muted;soundtrack();this.textContent=muted?\'Sound off\':\'Sound on\';tone()')+'</div><h2>'+game[0]+'</h2><div id=mission></div><div id=board></div><div role=status id=note></div>'
+ if([0,1,8,9,11,12,15,16].includes(id))arcade(id,l);else puzzle(id,l)
+}
+function note(s,good=true){$('#note').textContent=s;$('#note').className=good?'':'bad';tone(good)}
+function win(s){
+ stop();act=null;let a=saves[id]||(saves[id]=[]);if(!a.includes(level))a.push(level)
+ try{localStorage.esJourney=JSON.stringify(saves)}catch{}
+ $('#mission').innerHTML='';$('#note').innerHTML=''
+ $('#board').innerHTML='<div class=win>'+pic('jacobs')+'<small>Level '+(level+1)+' complete · '+count(id)+' of '+game[4]+' earned</small><h2>'+ (count(id)===game[4]?'Game complete!':'Well done!')+'</h2><p>'+s+'</p>'+btn('Play again','start(level)')+(count(id)<game[4]?btn('Next level →','start('+(arr(game[4]).find(i=>!a.includes(i)&&i>level)??arr(game[4]).find(i=>!a.includes(i)))+')','gold'):'<a class=cta href=games.html>All games →</a>')+'</div>'
+ tone()
+}
+if(game){document.title=game[0]+' | Exploring Scripture';main.className='play';start(arr(game[4]).find(i=>!saves[id]?.includes(i))??0)}
+else if(id<19){
+ main.innerHTML=(id===17?'<div class=hero><article><small>The Jacobs Theology Show</small><h1>Exploring<br>Scripture</h1><p>Join the Biblical Catective, Brandon and Alice on a journey through faith, reason and God’s story.</p><a class=cta href=games.html>Explore 17 games →</a><a class=secondary href=listen.html>Listen to the show</a></article>'+pic('cat_with_tools')+'</div>':'')+'<div class=heading><div><small>Exploring Scripture</small><h2>Jacobs Games Hub</h2></div><b>'+games.reduce((s,g,i)=>s+count(i),0)+' / '+games.reduce((s,g)=>s+g[4],0)+' levels · this browser</b></div><div class=filters>'+['All','Unit 2','Unit 3','Unit 4','Unit 5','NDA'].map((x,i)=>btn(x,"document.querySelector('.filters .gold').classList.remove('gold');this.classList.add('gold');cards(this.textContent)",i?'':'gold')).join('')+'</div><div id=cards></div>';cards()
+}else if(id===19)main.innerHTML='<h2>Episode guide</h2><div id=cards>'+episodes.map(([i,t,s])=>'<a class=card href=listen.html><section>'+pic(i)+'</section><article><h3>'+t+'</h3><p>'+s+'</p>Listen →</article></a>').join('')+'</div>'
+else if(id===21)main.innerHTML='<h2>Biblical interpretation tools</h2><p>Open an illustration to study it at full size.</p><div id=cards>'+['three-layers','Historical_Criticism','Genre_Criticism','Source_Criticism','Allegorical_Criticism'].map(t=>'<a class=card href="'+t+'.webp">'+pic(t)+'<article>'+t.replace(/_/g,' ')+'</article></a>').join('')+'</div>'
+else main.innerHTML='<div class=hero><article><small>The Jacobs Theology Show</small>'+(id===20?'<h2>Listen to the podcast</h2><a class=cta href="https://open.spotify.com/show/1XDqkSTiEj7gAdRh7bZx8J">Spotify ↗</a><a class=secondary href="https://podcasts.apple.com/us/podcast/the-jacobs-theology-show/id1825152816">Apple Podcasts ↗</a>':'<h2>Contact Mr. Jacobs</h2><a class=cta href="mailto:jacobstheologyshow@gmail.com">jacobstheologyshow@gmail.com</a>')+'</article>'+pic(id===20?'cat_podcast':'jacobs')+'</div>'
