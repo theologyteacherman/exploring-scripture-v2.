@@ -35,7 +35,7 @@ const units=[
 [7,"The Life of Jesus Christ (Act Four)","The Gospels, the parables, the miracles and the Paschal Mystery.","act3",[]],
 [8,"The Church (Act Five)","The Acts of the Apostles and the Book of Revelation.","act4",[]]];
 const songs=[
-[1,"Seven Hallmarks","A singable way to remember the Seven Hallmarks of a Notre Dame learning community.","music/assets/audio/Seven-Hallmarks-Song.mp3","music/assets/lyrics/Seven-Hallmarks-Lyric-Sheet.txt"],
+[1,"Seven Hallmarks","A singable way to remember the Seven Hallmarks of a Notre Dame learning community.","music/assets/audio/Seven-Hallmarks-Song.mp3","music/assets/lyrics/Seven-Hallmarks-Lyric-Sheet.pdf"],
 [1,"Echoes of Saint Julie","Inspired by Saint Julie and the Hallmarks: dignity, justice, community, diversity and learning for life.","music/assets/videos/Echoes-of-Saint-Julie.mp4","music/assets/lyrics/Echoes-of-Saint-Julie-Lyric-Sheet.pdf"],
 [2,"The Bible Breakdown Song","Memorize the Catholic Bible\u2019s 73 books and the four-part structure of each Testament.","music/assets/videos/The-Bible-Breakdown-Song.mp4","music/assets/lyrics/Bible-Breakdown-Lyric-Sheet.pdf"],
 [3,"God\u2019s Big Story (Salvation History)","Five Acts: Creation, the Falls, the Formation of the People Israel, the Life of Jesus Christ and the Church.","music/assets/videos/Salvation-History-Song.mp4","music/assets/lyrics/Gods-Big-Story-Lyric-Sheet.pdf"],
