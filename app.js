@@ -95,9 +95,8 @@ function zoom(img,t){const l=document.getElementById('lightbox');l.querySelector
 function check(b,ok){const q=b.closest('.qz');q.querySelectorAll('button').forEach(x=>x.classList.remove('right','wrong'));b.classList.add(ok?'right':'wrong');q.querySelector('[role=status]').textContent=ok?'✔ Correct!':'Not quite — try another tool.'}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const l=document.getElementById('lightbox');if(l)l.className=''}})// Click sounds on the site's own pages (not inside games, players or videos)
 let clickOn=true;try{clickOn=localStorage.esClicks!=='off'}catch{}
-const meow=new Audio('meow.mp3');meow.volume=.35;let actx
-function blip(){try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.type='sine';o.frequency.setValueAtTime(520+Math.random()*260,t);o.frequency.exponentialRampToValueAtTime(980,t+.09);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.17)}catch{}}
-function clickSound(){if(!clickOn)return;if(Math.random()<.25){meow.currentTime=0;meow.play().catch(()=>{})}else blip()}
+const clicks=[1,2,3,4,5,6,7].map(n=>{const x=new Audio('sfx/click'+n+'.mp3');x.preload='auto';x.volume=.8;return x});let lastClick=-1
+function clickSound(){if(!clickOn)return;let i;do i=Math.floor(Math.random()*clicks.length);while(i===lastClick&&clicks.length>1);lastClick=i;const x=clicks[i];x.currentTime=0;x.play().catch(()=>{})}
 if(!game){
  const t=document.createElement('button');t.className='soundtoggle';const lab=()=>t.textContent=clickOn?'🔊 Click sounds':'🔇 Click sounds';lab();t.title='Turn click sounds on or off'
  t.onclick=e=>{e.stopPropagation();clickOn=!clickOn;try{localStorage.esClicks=clickOn?'on':'off'}catch{};lab();clickSound()}
