@@ -100,7 +100,8 @@ function check(b,ok){const q=b.closest('.qz');q.querySelectorAll('button').forEa
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const l=document.getElementById('lightbox');if(l)l.className=''}})// Click sounds on the site's own pages (not inside games, players or videos)
 let clickOn=true;try{clickOn=localStorage.esClicks!=='off'}catch{}
 const clicks=[1,2,3,4,5,6,7,8,9].map(n=>{const x=new Audio('sfx/click'+n+'.mp3');x.preload='auto';x.volume=.8;return x});let lastClick=-1
-function clickSound(){if(!clickOn)return;let i;do i=Math.floor(Math.random()*clicks.length);while(i===lastClick&&clicks.length>1);lastClick=i;const x=clicks[i];x.currentTime=0;x.play().catch(()=>{})}
+let clickBusy=false
+function clickSound(){if(!clickOn||clickBusy)return;let i;do i=Math.floor(Math.random()*clicks.length);while(i===lastClick&&clicks.length>1);lastClick=i;const x=clicks[i];clickBusy=true;const done=()=>{clickBusy=false;x.onended=x.onpause=x.onerror=null};x.onended=x.onpause=x.onerror=done;x.currentTime=0;x.play().catch(done)}
 const pages={'':17,'index.html':17,'units.html':23,'games.html':18,'episodes.html':19,'listen.html':20,'tools.html':21,'contact.html':22,'music.html':24}
 var soundBtn=document.createElement('button');soundBtn.className='soundtoggle';const lab=()=>soundBtn.textContent=clickOn?'🔊 Click sounds':'🔇 Click sounds';lab();soundBtn.title='Turn click sounds on or off'
 soundBtn.onclick=e=>{e.stopPropagation();clickOn=!clickOn;try{localStorage.esClicks=clickOn?'on':'off'}catch{};lab();clickSound()}
