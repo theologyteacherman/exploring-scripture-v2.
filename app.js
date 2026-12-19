@@ -96,12 +96,13 @@ else main.innerHTML='<div class=hero><article><small>The Jacobs Theology Show</s
 render()
 
 function zoom(img,t){const l=document.getElementById('lightbox');l.querySelector('img').src=img+'.webp';l.querySelector('img').alt=t;l.querySelector('figcaption').textContent=t;l.className='open'}
-function check(b,ok){const q=b.closest('.qz');q.querySelectorAll('button').forEach(x=>x.classList.remove('right','wrong'));b.classList.add(ok?'right':'wrong');q.querySelector('[role=status]').textContent=ok?'✔ Correct!':'Not quite — try another tool.'}
+function check(b,ok){quizSound(ok?3:5);const q=b.closest('.qz');q.querySelectorAll('button').forEach(x=>x.classList.remove('right','wrong'));b.classList.add(ok?'right':'wrong');q.querySelector('[role=status]').textContent=ok?'✔ Correct!':'Not quite — try another tool.'}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const l=document.getElementById('lightbox');if(l)l.className=''}})// Click sounds on the site's own pages (not inside games, players or videos)
 let clickOn=true;try{clickOn=localStorage.esClicks!=='off'}catch{}
 const clicks=[1,2,3,4,5,6,7,8,9].map(n=>{const x=new Audio('sfx/click'+n+'.mp3');x.preload='auto';x.volume=.8;return x});let lastClick=-1
 let clickBusy=false
 function clickSound(){if(!clickOn||clickBusy)return;let i;do i=Math.floor(Math.random()*clicks.length);while(i===lastClick&&clicks.length>1);lastClick=i;const x=clicks[i];clickBusy=true;const done=()=>{clickBusy=false;x.onended=x.onpause=x.onerror=null};x.onended=x.onpause=x.onerror=done;x.currentTime=0;x.play().catch(done)}
+function quizSound(n){if(!clickOn)return;clicks.forEach(c=>{c.pause()});clickBusy=false;const x=clicks[n-1];clickBusy=true;const done=()=>{clickBusy=false;x.onended=x.onpause=x.onerror=null};x.onended=x.onerror=done;x.currentTime=0;x.play().catch(done)}
 const pages={'':17,'index.html':17,'units.html':23,'games.html':18,'episodes.html':19,'listen.html':20,'tools.html':21,'contact.html':22,'music.html':24}
 
 function howdy(){if(!clickOn||clickBusy)return;const s=window.speechSynthesis;if(!s)return clickSound();const vs=s.getVoices().filter(v=>/^en/i.test(v.lang)),v=vs.find(v=>/david|guy|daniel|alex|fred|mark|male|george|james|ryan|aaron/i.test(v.name)&&!/female|zira|susan|samantha|karen|hazel|aria|jenny/i.test(v.name))||vs[0];const u=new SpeechSynthesisUtterance('Howdy!');if(v)u.voice=v;u.rate=.95;u.pitch=.8;clickBusy=true;u.onend=u.onerror=()=>clickBusy=false;s.cancel();s.speak(u);setTimeout(()=>clickBusy=false,2500)}
@@ -113,7 +114,7 @@ if(!game){
  drawHeader()
  addEventListener('popstate',()=>go(location.href,false))
  document.addEventListener('click',e=>{
-  const el=e.target.closest('a,button,.card');if(!el||el.closest('audio,video,#lightbox,.soundtoggle'))return
+  const el=e.target.closest('a,button,.card');if(!el||el.closest('audio,video,#lightbox,.soundtoggle,.qz'))return
   const a=el.closest('a[href]')
   if(a){const h=a.getAttribute('href');if(h.startsWith('mailto:')){const im=document.querySelector('.portrait');if(im){im.classList.remove('spin');void im.offsetWidth;im.classList.add('spin')}return howdy()}if(h.startsWith('#'))return clickSound()
    let u;try{u=new URL(a.href)}catch{return}
