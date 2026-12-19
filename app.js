@@ -115,7 +115,7 @@ if(!game){
    let u;try{u=new URL(a.href)}catch{return}
    const p=u.pathname.split('/').pop()
    // pages of this site switch in place, so the sound keeps playing; anything else (games, files, other sites) opens normally with no sound
-   if(u.origin===location.origin&&u.pathname.replace(/[^/]*$/,'')===location.pathname.replace(/[^/]*$/,'')&&p in pages&&!a.target&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!a.hasAttribute('download')){e.preventDefault();if(!a.closest('header'))clickSound();go(u.href,true)}
+   if(u.origin===location.origin&&u.pathname.replace(/[^/]*$/,'')===location.pathname.replace(/[^/]*$/,'')&&p in pages&&!a.target&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!a.hasAttribute('download')){e.preventDefault();if(!a.closest('header')&&!(p==='listen.html'&&u.searchParams.get('ep')))clickSound();go(u.href,true)}
    return}
   clickSound()
  },true)
