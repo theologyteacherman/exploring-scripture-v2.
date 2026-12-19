@@ -8,3 +8,20 @@ const HALLMARKS = [
   "We create community among those with whom we work and with those we serve.",
   "We develop holistic learning communities which educate for life."
 ];
+const moreEpisodes=[["Episode 17: Two Creation Accounts in Genesis? Part 2"],["Episode 18: Starting the First Creation Story"],["Episode 19: Continuing the First Creation Story"],["Episode 20: Finishing the First Creation Story"]];
+const readings=[
+["Unit 2","Science, Religion and Philosophy","Science Religion and Philosophy"],
+["Unit 2","Exploring the Theological Landscape","Exploring the Theological Landscape"],
+["Unit 2","What Is the Bible? A Religious Studies Look","What Is the Bible - A Religious Studies Look"],
+["Unit 2","What Is the Bible? A Theological Look","What Is the Bible - A Theological Look"],
+["Unit 3","Salvation History as God\u2019s Theo-Drama","Salvation History as Gods Theo-Drama"],
+["Unit 3","The Five Acts of God\u2019s Theo-Drama: Cliff Notes","The Five Acts of Gods Theo-Drama - Cliff Notes"],
+["Unit 3","Interpreting the Bible: Why and How","Interpreting the Bible Why and How"],
+["Unit 3","Genre Criticism","Genre Criticism"],
+["Unit 4","Theology of Creation","Theology of Creation"],
+["Unit 4","The Torah: More than Books","The Torah More than Books"],
+["Unit 5","Adam and Eve","Adam and Eve"],
+["Unit 5","Original Sin","Original Sin"],
+["Unit 5","Why the Tree of Knowledge? Part 1","Why the Tree of Knowledge Part 1"],
+["Unit 5","Why the Tree of Knowledge? Part 2","Why the Tree of Knowledge Part 2"],
+["Unit 5","Hope for Salvation","Hope for Salvation"]];

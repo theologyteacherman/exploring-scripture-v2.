@@ -10,3 +10,5 @@ body[data-page="7"] .grid .gold{animation:turn .24s ease-out}
 .card section img{transition:transform .4s}.card:hover section img{transform:scale(1.055)}
 }
 @media(max-height:550px) and (orientation:landscape){body:has(.stage) header,body:has(.stage) footer{display:none}.stage{max-width:115vh}.play h2{font-size:21px;margin:5px}#mission{font-size:14px;margin:4px auto}.play{padding:0}.pad{margin:3px}.pad button{padding:7px}}
+
+.audiolist ol,.audiolist ul{list-style:none;padding:0;margin:0 0 26px;display:grid;gap:10px}.audiolist li{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:#fffefa;border:1px solid #e1ded4;border-radius:16px;padding:12px 18px}.audiolist li span{font-weight:650}.audiolist audio{width:min(360px,100%)}
