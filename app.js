@@ -103,7 +103,7 @@ if(!game){
  document.querySelector('nav')?.appendChild(t)
  document.addEventListener('click',e=>{
   const el=e.target.closest('a,button,.card');if(!el||el.closest('audio,video,#lightbox,.soundtoggle'))return
+  const a=el.closest('a[href]');if(a&&!a.getAttribute('href').startsWith('#'))return // links change the page, which would cut the sound off
   clickSound()
-  const a=el.closest('a');if(clickOn&&a&&a.href&&!a.target&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&a.origin===location.origin&&!a.getAttribute('href').startsWith('#')){e.preventDefault();setTimeout(()=>location.href=a.href,170)}
  },true)
 }
