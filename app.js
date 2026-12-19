@@ -115,7 +115,7 @@ if(!game){
  document.addEventListener('click',e=>{
   const el=e.target.closest('a,button,.card');if(!el||el.closest('audio,video,#lightbox,.soundtoggle'))return
   const a=el.closest('a[href]')
-  if(a){const h=a.getAttribute('href');if(h.startsWith('mailto:'))return howdy();if(h.startsWith('#'))return clickSound()
+  if(a){const h=a.getAttribute('href');if(h.startsWith('mailto:')){const im=document.querySelector('.portrait');if(im){im.classList.remove('spin');void im.offsetWidth;im.classList.add('spin')}return howdy()}if(h.startsWith('#'))return clickSound()
    let u;try{u=new URL(a.href)}catch{return}
    const p=u.pathname.split('/').pop()
    // pages of this site switch in place, so the sound keeps playing; anything else (games, files, other sites) opens normally with no sound
