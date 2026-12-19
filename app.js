@@ -50,6 +50,7 @@ function win(s){
  $('#board').innerHTML='<div class=win>'+pic('jacobs')+'<small>Level '+(level+1)+' complete · '+count(id)+' of '+game[4]+' earned</small><h2>'+ (count(id)===game[4]?'Game complete!':'Well done!')+'</h2><p>'+s+'</p>'+btn('Play again','start(level)')+(count(id)<game[4]?btn('Next level →','start('+(arr(game[4]).find(i=>!a.includes(i)&&i>level)??arr(game[4]).find(i=>!a.includes(i)))+')','gold'):'<a class=cta href=games.html>All games →</a>')+'</div>'
  tone()
 }
+if(!game)document.body.classList.add('catcursor')
 if(game){document.title=game[0]+' | Exploring Scripture';main.className='play';start(arr(game[4]).find(i=>!saves[id]?.includes(i))??0)}
 else if(id<19){
  main.innerHTML=(id===17?'<div class=hero><article><small>The Jacobs Theology Show</small><h1>Exploring<br>Scripture</h1><p>Join the Biblical Catective, Brandon and Alice on a journey through faith, reason and God’s story.</p><a class=cta href=games.html>Explore 17 games →</a><a class=secondary href=listen.html>Listen to the show</a></article>'+pic('cat_with_tools')+'</div>':'')+'<div class=heading><div><small>Exploring Scripture</small><h2>Jacobs Games Hub</h2></div><b>'+games.reduce((s,g,i)=>s+count(i),0)+' / '+games.reduce((s,g)=>s+g[4],0)+' levels · this browser</b></div><div class=filters>'+['All','Unit 2','Unit 3','Unit 4','Unit 5','NDA'].map((x,i)=>btn(x,"document.querySelector('.filters .gold').classList.remove('gold');this.classList.add('gold');cards(this.textContent)",i?'':'gold')).join('')+'</div><div id=cards></div>';cards()
