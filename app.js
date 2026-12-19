@@ -12,7 +12,7 @@ const games=[
 ['The Definition','5.2','level1','Restore three mosaics about moral order, love and Christ.',3],
 ['Walking in the Light','5.4','jesus','Stay in the light of Christ and bring others along the path.',5],
 ['The Presumption','5.3','supercat','Pilot Icarus between the heat of pride and the sea.',4],
-['NDA Hallmarks Adventure','NDA','saintjulie','Plan a school day of service with Saint Julie and the faculty.',3],
+['NDA Hallmarks Adventure','NDA','saintjulie','Explore two wings with the Biblical Catective, find the seven Hallmarks and meet St. Julie in the sunflowers.',3],
 ['Documentary Hypothesis','4.7','ep14','Deduce the proposed sources behind four anonymous scrolls.',3],
 ['Collect the Sources','4.7','jacobs','Climb the archive and collect evidence for each JEDP portrait.',4],
 ['Find the Literary Tools','3.4','cat','Explore a library maze and deliver the right lens to each reader.',4]]
@@ -31,8 +31,8 @@ function soundtrack(){
 }
 document.addEventListener('visibilitychange',()=>{if(music)soundtrack()})
 function tone(good=true){if(muted||!window.AudioContext)return;audio=audio||new AudioContext();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=good?620:180;o.connect(g);g.connect(audio.destination);g.gain.value=.075;g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.22);o.start();o.stop(audio.currentTime+.24)}
-const nav=['Home','Games','Episodes','Listen','Tools','Contact','Music'],urls=['index.html','games.html','episodes.html','listen.html','tools.html','contact.html','music/index.html']
-$('header').innerHTML='<nav><a class=brand href=index.html>'+pic('cat-cursor')+' Exploring Scripture</a><div>'+nav.map((n,i)=>'<a class="'+((game?1:id-17)===i?'active':'')+'" href="'+urls[i]+'">'+n+'</a>').join('')+'</div></nav>'
+const nav=['Home','Units','Games','Episodes','Listen','Tools','Contact','Music'],urls=['index.html','units.html','games.html','episodes.html','listen.html','tools.html','contact.html','music/index.html'],navIds=[17,23,18,19,20,21,22,-1]
+$('header').innerHTML='<nav><a class=brand href=index.html>'+pic('cat-cursor')+' Exploring Scripture</a><div>'+nav.map((n,i)=>'<a class="'+(navIds[i]===(game?18:id)?'active':'')+'" href="'+urls[i]+'">'+n+'</a>').join('')+'</div></nav>'
 const count=i=>(saves[i]||[]).length,tag=i=>i===13?'NDA':'Lesson '+games[i][1]
 function cards(filter='All'){
 $('#cards').innerHTML=games.map(([name,u,img,d,n],i)=>filter==='All'||filter==='Unit '+u[0]||filter===u?'<a class="card" href="'+links[i]+'"><section>'+pic(img)+'<b>'+String(i+1).padStart(2,'0')+'</b></section><article><small>'+tag(i)+'</small><h3>'+name+'</h3><p>'+d+'</p><strong>Play now →</strong></article></a>':'').join('')
@@ -50,11 +50,27 @@ function win(s){
  $('#board').innerHTML='<div class=win>'+pic('jacobs')+'<small>Level '+(level+1)+' complete · '+count(id)+' of '+game[4]+' earned</small><h2>'+ (count(id)===game[4]?'Game complete!':'Well done!')+'</h2><p>'+s+'</p>'+btn('Play again','start(level)')+(count(id)<game[4]?btn('Next level →','start('+(arr(game[4]).find(i=>!a.includes(i)&&i>level)??arr(game[4]).find(i=>!a.includes(i)))+')','gold'):'<a class=cta href=games.html>All games →</a>')+'</div>'
  tone()
 }
+
+const gUnit=i=>i===13?1:+games[i][1][0],aud=n=>'audio/'+encodeURIComponent('Scripture - Podcast - Episode '+String(n).padStart(2,'0')+'.mp3')
+const unitCard=([n,t,d,img,eps])=>{const g=games.filter((x,i)=>gUnit(i)===n).length,r=readings.filter(x=>+x[0][5]===n).length,s=songs.filter(x=>x[0]===n).length,bits=[eps.length&&eps.length+' episode'+(eps.length>1?'s':''),r&&r+' reading'+(r>1?'s':''),g&&g+' game'+(g>1?'s':''),s&&s+' song'+(s>1?'s':'')].filter(Boolean);return '<a class="card unitcard" href="units.html?u='+n+'"><section>'+pic(img)+'<b>'+n+'</b></section><article><small>Unit '+n+'</small><h3>'+t+'</h3><p>'+d+'</p><strong>'+(bits.length?bits.join(' · ')+' →':'Coming soon')+'</strong></article></a>'}
+const unitGrid=()=>'<div id=cards class=units>'+units.map(unitCard).join('')+'</div>'
+function unitPage(n){const u=units.find(x=>x[0]===n);if(!u)return location.replace('units.html');const [,t,d,img,eps]=u,gs=games.map((g,i)=>[g,i]).filter(([g,i])=>gUnit(i)===n),rs=readings.filter(x=>+x[0][5]===n),ss=songs.filter(x=>x[0]===n)
+document.title='Unit '+n+': '+t+' | Exploring Scripture'
+let h='<div class=bar style="justify-content:flex-start"><a href=units.html>← All units</a></div><div class=hero><article><small>Exploring Scripture workbook · Unit '+n+'</small><h2>'+t+'</h2><p>'+d+'</p>'+(n>1?'<a class=secondary href="units.html?u='+(n-1)+'">← Unit '+(n-1)+'</a>':'')+(n<8?'<a class=cta href="units.html?u='+(n+1)+'">Unit '+(n+1)+' →</a>':'')+'</article>'+pic(img)+'</div>'
+const sec=(title,body)=>'<section class=unitsec><h2>'+title+'</h2>'+body+'</section>'
+if(eps.length)h+=sec('Podcast episodes','<div id=cards>'+eps.map(k=>{const e=episodes[k-1];return '<a class=card href="listen.html?ep='+k+'"><section>'+pic(e[0])+'</section><article><h3>'+e[1]+'</h3><p>'+e[2]+'</p><strong>Listen →</strong></article></a>'}).join('')+'</div>')
+if(rs.length)h+=sec('Listen-along article readings','<p>Play these while you read the matching article in your workbook.</p><ul class=audiolist2>'+rs.map(r=>'<li><span>'+r[1]+'</span><audio controls preload=none src="audio/'+encodeURIComponent('Scripture - '+r[0]+' Audio - '+r[2]+'.mp3')+'"></audio></li>').join('')+'</ul>')
+if(gs.length)h+=sec('Games','<div id=cards>'+gs.map(([[name,l,im,ds],i])=>'<a class=card href="'+links[i]+'"><section>'+pic(im)+'</section><article><small>'+tag(i)+'</small><h3>'+name+'</h3><p>'+ds+'</p><strong>Play now →</strong></article></a>').join('')+'</div>')
+if(ss.length)h+=sec('Songs','<div class=songs>'+ss.map(s=>'<div class=song>'+(s[3].endsWith('.mp4')?'<video controls preload=metadata src="'+s[3]+'"></video>':'<audio controls preload=none src="'+s[3]+'"></audio>')+'<h3>'+s[1]+'</h3><p>'+s[2]+'</p><a class=secondary href="'+s[4]+'">Lyric sheet ↓</a></div>').join('')+'</div>')
+if(n===3)h+=sec('Literary tools','<p>The Biblical Catective\u2019s tools for interpreting Scripture.</p><a class=cta href=tools.html>Open the literary tools →</a>')
+if(!eps.length&&!rs.length&&!gs.length&&!ss.length)h+=sec('Coming soon','<p>Podcast episodes, games and songs for this unit are on the way. For now, use your workbook for Unit '+n+'.</p>')
+main.innerHTML=h}
 if(!game)document.body.classList.add('catcursor')
 if(game){document.title=game[0]+' | Exploring Scripture';main.className='play';start(arr(game[4]).find(i=>!saves[id]?.includes(i))??0)}
 else if(id<19){
- main.innerHTML=(id===17?'<div class=hero><article><small>The Jacobs Theology Show</small><h1>Exploring<br>Scripture</h1><p>Join the Biblical Catective, Brandon and Alice on a journey through faith, reason and God’s story.</p><a class=cta href=games.html>Explore 17 games →</a><a class=secondary href=listen.html>Listen to the show</a></article>'+pic('cat_with_tools')+'</div>':'')+'<div class=heading><div><small>Exploring Scripture</small><h2>Jacobs Games Hub</h2></div><b>17 games</b></div><div class=filters>'+['All','Unit 2','Unit 3','Unit 4','Unit 5','NDA'].map((x,i)=>btn(x,"document.querySelector('.filters .gold').classList.remove('gold');this.classList.add('gold');cards(this.textContent)",i?'':'gold')).join('')+'</div><div id=cards></div>';cards()
-}else if(id===19)main.innerHTML='<h2>Episode guide</h2><div id=cards>'+episodes.map(([i,t,s],k)=>'<a class=card href="listen.html?ep='+(k+1)+'"><section>'+pic(i)+'</section><article><h3>'+t+'</h3><p>'+s+'</p>Listen →</article></a>').join('')+'</div>'
+ main.innerHTML=(id===17?'<div class=hero><article><small>The Jacobs Theology Show</small><h1>Exploring<br>Scripture</h1><p>Join the Biblical Catective, Brandon and Alice on a journey through faith, reason and God’s story.</p><a class=cta href=units.html>Choose your unit →</a><a class=secondary href=listen.html>Listen to the show</a></article>'+pic('cat_with_tools')+'</div><div class=heading><div><small>Follow along with your workbook</small><h2>Choose a unit</h2></div></div>'+unitGrid():'')+(id===17?'':'<div class=heading><div><small>Exploring Scripture</small><h2>Jacobs Games Hub</h2></div><b>17 games</b></div><div class=filters>'+['All','Unit 2','Unit 3','Unit 4','Unit 5','NDA'].map((x,i)=>btn(x,"document.querySelector('.filters .gold').classList.remove('gold');this.classList.add('gold');cards(this.textContent)",i?'':'gold')).join('')+'</div><div id=cards></div>');if(id===18)cards()
+}else if(id===23){const u=+new URLSearchParams(location.search).get('u');if(u)unitPage(u);else main.innerHTML='<div class=heading><div><small>Follow along with your workbook</small><h2>Units</h2></div></div><p>Pick the unit you\u2019re on in your workbook to find its podcast episodes, readings, games and songs.</p>'+unitGrid()}
+else if(id===19)main.innerHTML='<h2>Episode guide</h2><div id=cards>'+episodes.map(([i,t,s],k)=>'<a class=card href="listen.html?ep='+(k+1)+'"><section>'+pic(i)+'</section><article><h3>'+t+'</h3><p>'+s+'</p>Listen →</article></a>').join('')+'</div>'
 else if(id===21)main.innerHTML='<h2>Literary Tools for Biblical Interpretive Analysis</h2><p>An expert is nothing without their tools!</p><div id=cards>'+['three-layers','Historical_Criticism','Genre_Criticism','Source_Criticism','Allegorical_Criticism'].map(t=>'<a class=card href="'+t+'.webp">'+pic(t)+'<article>'+({'three-layers':'The Three Layers of Sacred Scripture','Allegorical_Criticism':'(Theological) Allegorical Criticism'}[t]||t.replace(/_/g,' '))+'</article></a>').join('')+'</div>'
 else if(id===20&&+new URLSearchParams(location.search).get('ep')){const n=+new URLSearchParams(location.search).get('ep'),e=episodes[n-1],t=e?e[1]:(moreEpisodes[n-17]||['Episode '+n])[0],src='audio/'+encodeURIComponent('Scripture - Podcast - Episode '+String(n).padStart(2,'0')+'.mp3')
 document.title=t+' | Exploring Scripture'

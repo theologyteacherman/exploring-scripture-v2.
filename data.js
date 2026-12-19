@@ -25,3 +25,18 @@ const readings=[
 ["Unit 5","Why the Tree of Knowledge? Part 1","Why the Tree of Knowledge Part 1"],
 ["Unit 5","Why the Tree of Knowledge? Part 2","Why the Tree of Knowledge Part 2"],
 ["Unit 5","Hope for Salvation","Hope for Salvation"]];
+const units=[
+[1,"St. Julie and the Sisters of Notre Dame de Namur","Our founding story: Saint Julie Billiart, the mission of the Sisters of Notre Dame de Namur and the Seven Hallmarks.","saintjulie",[]],
+[2,"Introduction to Theology and Sacred Scripture","Science, religion and philosophy, the theological landscape, and what the Bible is.","art/episode-01",[1,2,3,4]],
+[3,"Beginning Salvation History and Biblical Studies","God\u2019s Theo-Drama in five acts, why and how we interpret the Bible, and the literary tools of the Biblical Catective.","cat_with_tools",[5,6,7,8,9,10]],
+[4,"Creation (Act One)","The theology of creation, the Torah, Genesis, the two creation accounts and the first creation story.","act0",[11,12,13,14,15,16,17,18,19,20]],
+[5,"The Falls (Act Two)","Adam and Eve, original sin, the tree of knowledge, a fallen nature and the hope for salvation.","act1",[]],
+[6,"Formation of the People Israel (Act Three)","Abraham and the Chosen People, and the story of Israel.","act2",[]],
+[7,"The Life of Jesus Christ (Act Four)","The Gospels, the parables, the miracles and the Paschal Mystery.","act3",[]],
+[8,"The Church (Act Five)","The Acts of the Apostles and the Book of Revelation.","act4",[]]];
+const songs=[
+[1,"Seven Hallmarks","A singable way to remember the Seven Hallmarks of a Notre Dame learning community.","music/assets/audio/Seven-Hallmarks-Song.mp3","music/assets/lyrics/Seven-Hallmarks-Lyric-Sheet.pdf"],
+[1,"Echoes of Saint Julie","Inspired by Saint Julie and the Hallmarks: dignity, justice, community, diversity and learning for life.","music/assets/videos/Echoes-of-Saint-Julie.mp4","music/assets/lyrics/Echoes-of-Saint-Julie-Lyric-Sheet.pdf"],
+[2,"The Bible Breakdown Song","Memorize the Catholic Bible\u2019s 73 books and the four-part structure of each Testament.","music/assets/videos/The-Bible-Breakdown-Song.mp4","music/assets/lyrics/Bible-Breakdown-Lyric-Sheet.pdf"],
+[3,"God\u2019s Big Story (Salvation History)","Five Acts: Creation, the Falls, the Formation of the People Israel, the Life of Jesus Christ and the Church.","music/assets/videos/Salvation-History-Song.mp4","music/assets/lyrics/Gods-Big-Story-Lyric-Sheet.pdf"],
+[3,"Biblical Catective Theme","Solve Scripture mysteries with the Catective\u2019s three tools: historical, genre and source criticism.","music/assets/videos/The-Biblical-Catective-Theme-Song.mp4","music/assets/lyrics/Biblical-Catective-Theme-Lyric-Sheet.pdf"]];
