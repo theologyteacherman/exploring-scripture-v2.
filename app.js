@@ -16,7 +16,7 @@ const games=[
 ['Documentary Hypothesis','4.7','ep14','Deduce the proposed sources behind four anonymous scrolls.',3],
 ['Collect the Sources','4.7','jacobs','Climb the archive and collect evidence for each JEDP portrait.',4],
 ['Find the Literary Tools','3.4','cat','Explore a library maze and deliver the right lens to each reader.',4]]
-const id=+document.body.dataset.page,game=games[id],$=s=>document.querySelector(s),main=$('main'),pic=(x,alt='')=>'<img src="'+x+'.webp" alt="'+alt+'">',btn=(s,f,c='')=>'<button class="'+c+'" onclick="'+f+'">'+s+'</button>',arr=n=>Array.from({length:n},(_,i)=>i)
+let id=+document.body.dataset.page,game=games[id];const $=s=>document.querySelector(s),main=$('main'),pic=(x,alt='')=>'<img src="'+x+'.webp" alt="'+alt+'">',btn=(s,f,c='')=>'<button class="'+c+'" onclick="'+f+'">'+s+'</button>',arr=n=>Array.from({length:n},(_,i)=>i)
 function shuffle(a){let b=a.slice();for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
 let saves={},audio,muted=true,level=0,moves=0,stop=()=>{},act,draw
 try{saves=JSON.parse(localStorage.esJourney||'{}')}catch{}
@@ -32,7 +32,8 @@ function soundtrack(){
 document.addEventListener('visibilitychange',()=>{if(music)soundtrack()})
 function tone(good=true){if(muted||!window.AudioContext)return;audio=audio||new AudioContext();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=good?620:180;o.connect(g);g.connect(audio.destination);g.gain.value=.075;g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.22);o.start();o.stop(audio.currentTime+.24)}
 const nav=['Home','Units','Games','Episodes','Listen','Tools','Contact','Music'],urls=['index.html','units.html','games.html','episodes.html','listen.html','tools.html','contact.html','music.html'],navIds=[17,23,18,19,20,21,22,24]
-$('header').innerHTML='<nav><a class=brand href=index.html>'+pic('cat-cursor')+' Exploring Scripture</a><div>'+nav.map((n,i)=>'<a class="'+(navIds[i]===(game?18:id)?'active':'')+'" href="'+urls[i]+'">'+n+'</a>').join('')+'</div></nav>'
+function drawHeader(){$('header').innerHTML='<nav><a class=brand href=index.html>'+pic('cat-cursor')+' Exploring Scripture</a><div>'+nav.map((n,i)=>'<a class="'+(navIds[i]===(game?18:id)?'active':'')+'" href="'+urls[i]+'">'+n+'</a>').join('')+'</div></nav>';if(typeof soundBtn!=='undefined'&&!game)$('nav').appendChild(soundBtn)}
+drawHeader()
 const count=i=>(saves[i]||[]).length,tag=i=>i===13?'NDA':'Lesson '+games[i][1]
 function cards(filter='All'){
 $('#cards').innerHTML=games.map(([name,u,img,d,n],i)=>filter==='All'||filter==='Unit '+u[0]||filter===u?'<a class="card" href="'+links[i]+'"><section>'+pic(img)+'<b>'+String(i+1).padStart(2,'0')+'</b></section><article><small>'+tag(i)+'</small><h3>'+name+'</h3><p>'+d+'</p><strong>Play now →</strong></article></a>':'').join('')
@@ -66,6 +67,7 @@ if(n===3)h+=sec('Literary tools','<p>The Biblical Catective\u2019s tools for int
 if(!eps.length&&!rs.length&&!gs.length&&!ss.length)h+=sec('Coming soon','<p>Podcast episodes, games and songs for this unit are on the way. For now, use your workbook for Unit '+n+'.</p>')
 main.innerHTML=h}
 if(!game)document.body.classList.add('catcursor')
+function render(){document.title='Exploring Scripture';main.className='';main.innerHTML=''
 if(game){document.title=game[0]+' | Exploring Scripture';main.className='play';start(arr(game[4]).find(i=>!saves[id]?.includes(i))??0)}
 else if(id<19){
  main.innerHTML=(id===17?'<div class=hero><article><small>The Jacobs Theology Show</small><h1>Exploring<br>Scripture</h1><p>Join the Biblical Catective, Brandon and Alice on a journey through faith, reason and God’s story.</p><a class=cta href=units.html>Choose your unit →</a><a class=secondary href=listen.html>Listen to the show</a></article>'+pic('cat_with_tools')+'</div><div class=heading><div><small>Follow along with your workbook</small><h2>Choose a unit</h2></div></div>'+unitGrid():'')+(id===17?'':'<div class=heading><div><small>Exploring Scripture</small><h2>Jacobs Games Hub</h2></div><b>17 games</b></div><div class=filters>'+['All','Unit 2','Unit 3','Unit 4','Unit 5','NDA'].map((x,i)=>btn(x,"document.querySelector('.filters .gold').classList.remove('gold');this.classList.add('gold');cards(this.textContent)",i?'':'gold')).join('')+'</div><div id=cards></div>');if(id===18)cards()
@@ -90,6 +92,8 @@ main.innerHTML='<div class=bar style="justify-content:flex-start"><a href=episod
 else if(id===20){const ep=n=>'audio/'+encodeURIComponent('Scripture - Podcast - Episode '+String(n).padStart(2,'0')+'.mp3'),all=episodes.map(e=>e[1]),row=(t,src)=>'<li><span>'+t+'</span><audio controls preload=none src="'+src+'"></audio></li>'
 main.innerHTML='<div class=hero><article><small>The Jacobs Theology Show</small><h2>Listen to the podcast</h2><p>Play every episode right here, or follow the show on your favorite app.</p><a class=cta href="https://open.spotify.com/show/1XDqkSTiEj7gAdRh7bZx8J">Spotify ↗</a><a class=secondary href="https://podcasts.apple.com/us/podcast/the-jacobs-theology-show/id1825152816">Apple Podcasts ↗</a></article>'+pic('cat_podcast')+'</div><section class=audiolist><h2>Podcast episodes</h2><ol>'+all.map((t,i)=>row(t,ep(i+1))).join('')+'</ol><h2>Workbook article readings</h2><p>Listen along while you read the matching article in the workbook.</p>'+['Unit 2','Unit 3','Unit 4','Unit 5'].map(u=>'<h3>'+u+'</h3><ul>'+readings.filter(r=>r[0]===u).map(r=>row(r[1],'audio/'+encodeURIComponent('Scripture - '+r[0]+' Audio - '+r[2]+'.mp3'))).join('')+'</ul>').join('')+'</section>'}
 else main.innerHTML='<div class=hero><article><small>The Jacobs Theology Show</small>'+(id===20?'<h2>Listen to the podcast</h2><a class=cta href="https://open.spotify.com/show/1XDqkSTiEj7gAdRh7bZx8J">Spotify ↗</a><a class=secondary href="https://podcasts.apple.com/us/podcast/the-jacobs-theology-show/id1825152816">Apple Podcasts ↗</a>':'<h2>Contact Mr. Jacobs</h2><a class=cta href="mailto:jacobstheologyshow@gmail.com">jacobstheologyshow@gmail.com</a>')+'</article>'+(id===20?pic('cat_podcast'):'<img class=portrait src="jacobs.webp" alt="Mr. Jacobs">')+'</div>'
+}
+render()
 
 function zoom(img,t){const l=document.getElementById('lightbox');l.querySelector('img').src=img+'.webp';l.querySelector('img').alt=t;l.querySelector('figcaption').textContent=t;l.className='open'}
 function check(b,ok){const q=b.closest('.qz');q.querySelectorAll('button').forEach(x=>x.classList.remove('right','wrong'));b.classList.add(ok?'right':'wrong');q.querySelector('[role=status]').textContent=ok?'✔ Correct!':'Not quite — try another tool.'}
@@ -97,13 +101,22 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const l=document.ge
 let clickOn=true;try{clickOn=localStorage.esClicks!=='off'}catch{}
 const clicks=[1,2,3,4,5,6,7,8,9].map(n=>{const x=new Audio('sfx/click'+n+'.mp3');x.preload='auto';x.volume=.8;return x});let lastClick=-1
 function clickSound(){if(!clickOn)return;let i;do i=Math.floor(Math.random()*clicks.length);while(i===lastClick&&clicks.length>1);lastClick=i;const x=clicks[i];x.currentTime=0;x.play().catch(()=>{})}
+const pages={'':17,'index.html':17,'units.html':23,'games.html':18,'episodes.html':19,'listen.html':20,'tools.html':21,'contact.html':22,'music.html':24}
+var soundBtn=document.createElement('button');soundBtn.className='soundtoggle';const lab=()=>soundBtn.textContent=clickOn?'🔊 Click sounds':'🔇 Click sounds';lab();soundBtn.title='Turn click sounds on or off'
+soundBtn.onclick=e=>{e.stopPropagation();clickOn=!clickOn;try{localStorage.esClicks=clickOn?'on':'off'}catch{};lab();clickSound()}
+function go(url,push){const u=new URL(url,location.href),p=u.pathname.split('/').pop();id=pages[p];game=undefined;if(push)history.pushState({},'',u.href);document.body.dataset.page=id;drawHeader();render();if(u.hash&&document.querySelector(u.hash))document.querySelector(u.hash).scrollIntoView();else scrollTo(0,0)}
 if(!game){
- const t=document.createElement('button');t.className='soundtoggle';const lab=()=>t.textContent=clickOn?'🔊 Click sounds':'🔇 Click sounds';lab();t.title='Turn click sounds on or off'
- t.onclick=e=>{e.stopPropagation();clickOn=!clickOn;try{localStorage.esClicks=clickOn?'on':'off'}catch{};lab();clickSound()}
- document.querySelector('nav')?.appendChild(t)
+ drawHeader()
+ addEventListener('popstate',()=>go(location.href,false))
  document.addEventListener('click',e=>{
   const el=e.target.closest('a,button,.card');if(!el||el.closest('audio,video,#lightbox,.soundtoggle'))return
-  const a=el.closest('a[href]');if(a&&!a.getAttribute('href').startsWith('#'))return // links change the page, which would cut the sound off
+  const a=el.closest('a[href]')
+  if(a){const h=a.getAttribute('href');if(h.startsWith('#'))return clickSound()
+   let u;try{u=new URL(a.href)}catch{return}
+   const p=u.pathname.split('/').pop()
+   // pages of this site switch in place, so the sound keeps playing; anything else (games, files, other sites) opens normally with no sound
+   if(u.origin===location.origin&&u.pathname.replace(/[^/]*$/,'')===location.pathname.replace(/[^/]*$/,'')&&p in pages&&!a.target&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!a.hasAttribute('download')){e.preventDefault();clickSound();go(u.href,true)}
+   return}
   clickSound()
  },true)
 }
