@@ -95,7 +95,7 @@ function zoom(img,t){const l=document.getElementById('lightbox');l.querySelector
 function check(b,ok){const q=b.closest('.qz');q.querySelectorAll('button').forEach(x=>x.classList.remove('right','wrong'));b.classList.add(ok?'right':'wrong');q.querySelector('[role=status]').textContent=ok?'✔ Correct!':'Not quite — try another tool.'}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const l=document.getElementById('lightbox');if(l)l.className=''}})// Click sounds on the site's own pages (not inside games, players or videos)
 let clickOn=true;try{clickOn=localStorage.esClicks!=='off'}catch{}
-const clicks=[1,2,3,4,5,6,7].map(n=>{const x=new Audio('sfx/click'+n+'.mp3');x.preload='auto';x.volume=.8;return x});let lastClick=-1
+const clicks=[1,2,3,4,5,6,7,8,9].map(n=>{const x=new Audio('sfx/click'+n+'.mp3');x.preload='auto';x.volume=.8;return x});let lastClick=-1
 function clickSound(){if(!clickOn)return;let i;do i=Math.floor(Math.random()*clicks.length);while(i===lastClick&&clicks.length>1);lastClick=i;const x=clicks[i];x.currentTime=0;x.play().catch(()=>{})}
 if(!game){
  const t=document.createElement('button');t.className='soundtoggle';const lab=()=>t.textContent=clickOn?'🔊 Click sounds':'🔇 Click sounds';lab();t.title='Turn click sounds on or off'
