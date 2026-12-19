@@ -103,6 +103,9 @@ const clicks=[1,2,3,4,5,6,7,8,9].map(n=>{const x=new Audio('sfx/click'+n+'.mp3')
 let clickBusy=false
 function clickSound(){if(!clickOn||clickBusy)return;let i;do i=Math.floor(Math.random()*clicks.length);while(i===lastClick&&clicks.length>1);lastClick=i;const x=clicks[i];clickBusy=true;const done=()=>{clickBusy=false;x.onended=x.onpause=x.onerror=null};x.onended=x.onpause=x.onerror=done;x.currentTime=0;x.play().catch(done)}
 const pages={'':17,'index.html':17,'units.html':23,'games.html':18,'episodes.html':19,'listen.html':20,'tools.html':21,'contact.html':22,'music.html':24}
+
+function howdy(){if(!clickOn||clickBusy)return;const s=window.speechSynthesis;if(!s)return clickSound();const vs=s.getVoices().filter(v=>/^en/i.test(v.lang)),v=vs.find(v=>/david|guy|daniel|alex|fred|mark|male|george|james|ryan|aaron/i.test(v.name)&&!/female|zira|susan|samantha|karen|hazel|aria|jenny/i.test(v.name))||vs[0];const u=new SpeechSynthesisUtterance('Howdy!');if(v)u.voice=v;u.rate=.95;u.pitch=.8;clickBusy=true;u.onend=u.onerror=()=>clickBusy=false;s.cancel();s.speak(u);setTimeout(()=>clickBusy=false,2500)}
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch{}
 var soundBtn=document.createElement('button');soundBtn.className='soundtoggle';const lab=()=>soundBtn.textContent=clickOn?'🔊 Click sounds':'🔇 Click sounds';lab();soundBtn.title='Turn click sounds on or off'
 soundBtn.onclick=e=>{e.stopPropagation();clickOn=!clickOn;try{localStorage.esClicks=clickOn?'on':'off'}catch{};lab();clickSound()}
 function go(url,push){const u=new URL(url,location.href),p=u.pathname.split('/').pop();id=pages[p];game=undefined;if(push)history.pushState({},'',u.href);document.body.dataset.page=id;drawHeader();render();if(u.hash&&document.querySelector(u.hash))document.querySelector(u.hash).scrollIntoView();else scrollTo(0,0)}
@@ -112,7 +115,7 @@ if(!game){
  document.addEventListener('click',e=>{
   const el=e.target.closest('a,button,.card');if(!el||el.closest('audio,video,#lightbox,.soundtoggle'))return
   const a=el.closest('a[href]')
-  if(a){const h=a.getAttribute('href');if(h.startsWith('#'))return clickSound()
+  if(a){const h=a.getAttribute('href');if(h.startsWith('mailto:'))return howdy();if(h.startsWith('#'))return clickSound()
    let u;try{u=new URL(a.href)}catch{return}
    const p=u.pathname.split('/').pop()
    // pages of this site switch in place, so the sound keeps playing; anything else (games, files, other sites) opens normally with no sound
