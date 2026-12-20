@@ -4,7 +4,7 @@ const games=[
 ['Roots of Reason','2.2','ep2','Grow a family tree from philosophy to particular traditions.',3],
 ['Bible Book Order','2.3','catreading','Reshelve all 73 books in the Catholic canon.',9],
 ['Salvation History','3.2','act2','Restore five illustrated scenes and their boundaries in Scripture.',3],
-['Match the Literary Tools','3.3','cat_with_tools','Combine two lenses to uncover the meaning of each passage.',4],
+['Match the Literary Tools','3.3','cat_builder','Combine two lenses to uncover the meaning of each passage.',4],
 ['The Pattern of Genesis 1','4.5','ep15','Turn the rings of the creation week to pair realms and inhabitants.',3],
 ['Creation Days','4.5','day6','Find the hidden pairs and reconstruct the week from memory.',3],
 ['Chaos vs Creation','4.9','tiamat','Compare a cosmic struggle with creation by divine command.',3],
