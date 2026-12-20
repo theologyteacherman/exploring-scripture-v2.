@@ -15,7 +15,8 @@ const games=[
 ['NDA Hallmarks Adventure','NDA','saintjulie','Explore two wings with the Biblical Catective, find the seven Hallmarks and meet St. Julie in the sunflowers.',3],
 ['Documentary Hypothesis','4.7','ep14','Deduce the proposed sources behind four anonymous scrolls.',3],
 ['Collect the Sources','4.7','jacobs','Climb the archive and collect evidence for each JEDP portrait.',4],
-['Find the Literary Tools','3.4','cat','Explore a library maze and deliver the right lens to each reader.',4]]
+['Find the Literary Tools','3.4','cat','Explore a library maze and deliver the right lens to each reader.',4],
+['Life of Julie','NDA','lifeofjulie','An illustrated journey through the life of St. Julie Billiart, from her village childhood to founding the Sisters of Notre Dame de Namur.',2]]
 let id=+document.body.dataset.page,game=games[id];const $=s=>document.querySelector(s),main=$('main'),pic=(x,alt='')=>'<img src="'+x+'.webp" alt="'+alt+'">',btn=(s,f,c='')=>'<button class="'+c+'" onclick="'+f+'">'+s+'</button>',arr=n=>Array.from({length:n},(_,i)=>i)
 function shuffle(a){let b=a.slice();for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
 let saves={},audio,muted=true,level=0,moves=0,stop=()=>{},act,draw
@@ -34,7 +35,7 @@ function tone(good=true){if(muted||!window.AudioContext)return;audio=audio||new 
 const nav=['Home','Games','Episodes','Listen','Tools','Contact','Music'],urls=['index.html','games.html','episodes.html','listen.html','tools.html','contact.html','music.html'],navIds=[17,18,19,20,21,22,24]
 function drawHeader(){$('header').innerHTML='<nav><a class=brand href=index.html>'+pic('cat-cursor')+' Exploring Scripture</a><div>'+nav.map((n,i)=>'<a class="'+(navIds[i]===(game?18:id)?'active':'')+'" href="'+urls[i]+'">'+n+'</a>').join('')+'</div></nav>';if(typeof soundBtn!=='undefined'&&!game)$('nav').appendChild(soundBtn)}
 drawHeader()
-const count=i=>(saves[i]||[]).length,tag=i=>i===13?'NDA':'Lesson '+games[i][1]
+const count=i=>(saves[i]||[]).length,tag=i=>games[i][1]==='NDA'?'NDA':'Lesson '+games[i][1]
 function cards(){$('#gamesbyunit').innerHTML=byUnit(games.map((g,i)=>i),gUnit,xs=>'<div class=cardgrid>'+xs.map(i=>{const [name,u,img,d]=games[i];return '<a class=card href="'+links[i]+'"><section>'+pic(img)+'</section><article><small>'+tag(i)+'</small><h3>'+name+'</h3><p>'+d+'</p><strong>Play now \u2192</strong></article></a>'}).join('')+'</div>')}
 
 function start(l){
@@ -51,7 +52,7 @@ function win(s){
  tone()
 }
 
-const gUnit=i=>i===13?1:+games[i][1][0],aud=n=>'audio/'+encodeURIComponent('Scripture - Podcast - Episode '+String(n).padStart(2,'0')+'.mp3')
+const gUnit=i=>games[i][1]==='NDA'?1:+games[i][1][0],aud=n=>'audio/'+encodeURIComponent('Scripture - Podcast - Episode '+String(n).padStart(2,'0')+'.mp3')
 const unitCard=([n,t,d,img,eps])=>{const g=games.filter((x,i)=>gUnit(i)===n).length,r=readings.filter(x=>+x[0][5]===n).length,s=songs.filter(x=>x[0]===n).length,bits=[eps.length&&eps.length+' episode'+(eps.length>1?'s':''),r&&r+' reading'+(r>1?'s':''),g&&g+' game'+(g>1?'s':''),s&&s+' song'+(s>1?'s':'')].filter(Boolean);return '<a class="card unitcard" href="units.html?u='+n+'"><section>'+pic(img)+'<b>'+n+'</b></section><article><small>Unit '+n+'</small><h3>'+t+'</h3><p>'+d+'</p><strong>'+(bits.length?bits.join(' · ')+' →':'Coming soon')+'</strong></article></a>'}
 const W=['','One','Two','Three','Four','Five','Six','Seven','Eight'],uline=n=>'<div class=unitline><span>Unit '+W[n]+' \u00b7 '+units[n-1][1]+'</span></div>',epUnit=k=>(units.find(u=>u[4].includes(k))||[0])[0],tr=k=>'transcripts/'+encodeURIComponent('Episode '+String(k).padStart(2,'0')+' Transcript.pdf'),vsrc=k=>'video/'+encodeURIComponent('Episode '+String(k).padStart(2,'0')+' Captioned.mp4'),trx=k=>'<a class=trx download href="'+tr(k)+'">\ud83d\udcc4 Transcript</a>',byUnit=(items,unitOf,draw)=>units.map(u=>{const xs=items.filter(x=>unitOf(x)===u[0]);return xs.length?uline(u[0])+draw(xs):''}).join('')
 const unitGrid=()=>'<div id=cards class=units>'+units.map(unitCard).join('')+'</div>'
