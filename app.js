@@ -17,7 +17,7 @@ const games=[
 ['Collect the Sources','4.7','jacobs','Climb the archive and collect evidence for each JEDP portrait.',4],
 ['Find the Literary Tools','3.4','cat','Explore a library maze and deliver the right lens to each reader.',4],
 ['Life of Julie','NDA','lifeofjulie','An illustrated journey through the life of St. Julie Billiart, from her village childhood to founding the Sisters of Notre Dame de Namur.',2]]
-let id=+document.body.dataset.page,game=games[id];const $=s=>document.querySelector(s),main=$('main'),pic=(x,alt='')=>'<img src="'+x+'.webp" alt="'+alt+'">',btn=(s,f,c='')=>'<button class="'+c+'" onclick="'+f+'">'+s+'</button>',arr=n=>Array.from({length:n},(_,i)=>i)
+let id=+document.body.dataset.page,game=id<17?games[id]:null;const $=s=>document.querySelector(s),main=$('main'),pic=(x,alt='')=>'<img src="'+x+'.webp" alt="'+alt+'">',btn=(s,f,c='')=>'<button class="'+c+'" onclick="'+f+'">'+s+'</button>',arr=n=>Array.from({length:n},(_,i)=>i)
 function shuffle(a){let b=a.slice();for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
 let saves={},audio,muted=true,level=0,moves=0,stop=()=>{},act,draw
 try{saves=JSON.parse(localStorage.esJourney||'{}')}catch{}
