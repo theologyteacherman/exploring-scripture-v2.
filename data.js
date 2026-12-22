@@ -40,3 +40,5 @@ const songs=[
 [2,"The Bible Breakdown Song","Memorize the Catholic Bible\u2019s 73 books and the four-part structure of each Testament.","music/assets/videos/The-Bible-Breakdown-Song.mp4","music/assets/lyrics/Bible-Breakdown-Lyric-Sheet.pdf"],
 [3,"God\u2019s Big Story (Salvation History)","Five Acts: Creation, the Falls, the Formation of the People Israel, the Life of Jesus Christ and the Church.","music/assets/videos/Salvation-History-Song.mp4","music/assets/lyrics/Gods-Big-Story-Lyric-Sheet.pdf"],
 [3,"Biblical Catective Theme","Solve Scripture mysteries with the Catective\u2019s three tools: historical, genre and source criticism.","music/assets/videos/The-Biblical-Catective-Theme-Song.mp4","music/assets/lyrics/Biblical-Catective-Theme-Lyric-Sheet.pdf"]];
+// length of each animated episode, in order; the Videos tab shows one card per entry
+const animated=["3:11", "7:34", "5:48", "3:38", "5:13", "6:18", "3:23", "2:59", "3:26", "5:25", "6:43", "5:25", "4:35", "5:26", "3:45", "3:16", "4:03", "8:36"];
