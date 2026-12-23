@@ -131,7 +131,7 @@ if(!game){
 }
 // Captions under the animated episodes: one line at a time, the spoken word lit up, with an on/off button
 var capOn,capTrack
-function capShow(){if(capOn===undefined){capOn=true;try{capOn=localStorage.getItem('captions')!=='off'}catch(e){}}const b=document.getElementById('capbtn'),w=document.querySelector('.watch');if(!b||!w)return;w.classList.toggle('nocaps',!capOn);b.textContent='Captions: '+(capOn?'On':'Off');b.className=capOn?'on':'';b.setAttribute('aria-pressed',capOn)}
+function capShow(){if(capOn===undefined){capOn=false;try{capOn=localStorage.getItem('captions')==='on'}catch(e){}}const b=document.getElementById('capbtn'),w=document.querySelector('.watch');if(!b||!w)return;w.classList.toggle('nocaps',!capOn);b.textContent='Captions: '+(capOn?'On':'Off');b.className=capOn?'on':'';b.setAttribute('aria-pressed',capOn)}
 function capToggle(){capOn=!capOn;try{localStorage.setItem('captions',capOn?'on':'off')}catch(e){}capShow();capTrack()}
 async function capStart(n){capShow();const v=document.querySelector('.watch video'),line=document.querySelector('.capstrip p');let L=[];capTrack=()=>{}
 try{L=await(await fetch('video/animated/captions-'+String(n).padStart(2,'0')+'.json?v=3')).json()}catch(e){return}
