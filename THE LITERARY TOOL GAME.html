@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><!--share--><meta name="description" content="Match each literary tool to what it does."><meta property="og:type" content="website"><meta property="og:site_name" content="The Jacobs Theology Show"><meta property="og:title" content="Match the Literary Tools | The Jacobs Theology Show"><meta property="og:description" content="Match each literary tool to what it does."><meta property="og:url" content="https://www.jacobstheologyshow.com/THE%20LITERARY%20TOOL%20GAME.html"><meta property="og:image" content="https://www.jacobstheologyshow.com/share-catective.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Biblical Catective with his magnifying glass and a book"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Match the Literary Tools | The Jacobs Theology Show"><meta name="twitter:description" content="Match each literary tool to what it does."><meta name="twitter:image" content="https://www.jacobstheologyshow.com/share-catective.jpg"><!--/share-->
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Match the Literary Tools</title>
+  <style>
+    :root{
+      --bg:#fff7f4;
+      --card:#ffffff;
+      --ink:#1d1d1f;
+      --accent:#9b4dca;
+      --muted:#6b6b6b;
+      --ok:#22aa66;
+      --bad:#cc3344;
+      --ring: 0 0 0 3px rgba(155,77,202,.25);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--ink);
+      background: radial-gradient(1200px 600px at 50% -20%, #ffe3d7 0%, transparent 60%) , var(--bg);
+      line-height:1.45;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+    }
+
+    /* --- Start Screen Styles --- */
+    .start-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #fff0e8, #fff7f4);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: opacity 0.4s ease, visibility 0.4s;
+    }
+    .start-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .start-screen h1 {
+      font-size: clamp(32px, 5vw, 60px);
+      margin-bottom: 20px;
+      color: var(--accent);
+    }
+    .start-btn {
+      font-size: 1.25rem;
+      padding: 16px 32px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(155,77,202,0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .start-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(155,77,202,0.4);
+    }
+    .start-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* --- Game Styles --- */
+    .wrap{
+      width: min(1100px, 96vw);
+      padding: clamp(16px, 3vw, 28px);
+      opacity: 0; /* Hidden initially until game starts */
+      transition: opacity 0.5s ease 0.2s;
+    }
+    .wrap.visible {
+      opacity: 1;
+    }
+
+    header{
+      text-align:center;
+      margin-bottom: clamp(10px, 2vw, 14px);
+    }
+    h1.game-title{
+      font-size: clamp(24px, 3.2vw + 8px, 40px);
+      margin: 4px 0 8px;
+      letter-spacing:.2px;
+    }
+    p.sub{
+      color:var(--muted);
+      margin:0;
+      font-size: clamp(14px, 1.4vw + 6px, 18px);
+    }
+
+    .ui{
+      display:flex;
+      gap:16px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:center;
+      margin: 12px 0 22px;
+    }
+    button, .chip{
+      border:none;
+      border-radius: 999px;
+      padding: 10px 14px;
+      background:#f1e7ff;
+      color:#3b1b63;
+      font-weight:600;
+      cursor:pointer;
+      transition:.2s transform, .2s box-shadow, .2s opacity;
+      user-select:none;
+    }
+    button:hover{transform: translateY(-1px)}
+    button:active{transform: translateY(0) scale(.99)}
+    button:focus-visible{outline:none; box-shadow: var(--ring)}
+    .chip{
+      background:#fff;
+      border:2px dashed #c9b5e7;
+      color:#6a4aa6;
+      font-weight:700;
+      padding:8px 12px;
+    }
+
+    .layout{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    @media (min-width: 900px){
+      .layout{grid-template-columns: 1fr 330px;}
+    }
+
+    .bank, .board{
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: 0 10px 25px rgba(0,0,0,.06);
+      padding: clamp(14px, 2vw, 20px);
+    }
+
+    .bank h2, .board h2{
+      margin:0 0 10px;
+      font-size: clamp(18px, 1.6vw + 8px, 22px);
+    }
+
+    .tokens{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      min-height: 54px;
+    }
+
+    .token{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: #fff;
+      border:2px solid #e5d8fb;
+      box-shadow: 0 3px 0 #e5d8fb;
+      font-weight: 800;
+      letter-spacing:.2px;
+      cursor: grab;
+      user-select:none;
+      touch-action: none;
+      transition: .18s transform, .18s box-shadow, .18s background, .18s border-color;
+    }
+    /* the word bank holds each tool's badge */
+    .token{padding:6px; border:0; background:none; box-shadow:none; border-radius:18px; width:min(100%,214px); justify-self:center}
+    @media (min-width:900px){.token{width:min(100%,186px)} .bank{position:sticky; top:12px; align-self:start}}
+    .token img, .slot img{display:block; width:100%; height:auto; pointer-events:none; -webkit-user-drag:none}
+    .token img{filter:drop-shadow(0 5px 5px rgba(60,30,10,.22)); transition:.18s filter}
+    .token:hover{transform:translateY(-3px) rotate(-1.5deg)}
+    .token:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+    .token:active{cursor:grabbing}
+    .token.selected{
+      background:#fff3c9;
+      box-shadow:0 0 0 4px #ffcf4a;
+      transform:translateY(-3px) scale(1.03);
+    }
+    .tokens{display:grid; grid-template-columns:1fr; gap:6px}
+    .slot.filled img{width:150px; animation:stamp .35s cubic-bezier(.2,1.6,.4,1)}
+    @keyframes stamp{from{transform:scale(1.5) rotate(-8deg); opacity:0}}
+    .bank .hint{margin:-4px 0 10px; color:var(--muted); font-size:15px}
+    .cards.picking .slot:not(.filled){border-color:var(--accent); background:#f3e8ff; cursor:pointer}
+    @media (max-width:899px){
+      .bank{order:-1; position:sticky; top:6px; z-index:5; padding:10px 12px}
+      .bank h2{font-size:17px; margin:0 0 4px} .bank .hint{display:none}
+      .tokens{grid-template-columns:repeat(4,1fr); gap:6px; min-height:0}
+      .token{padding:3px; width:min(100%,150px)}
+      .slot.filled img{width:124px}
+      .bank:has(.tokens:empty){display:none}
+    }
+    .bank:has(.tokens:empty) .hint{display:none}
+    @media (max-height:560px) and (max-width:899px){ .bank h2{display:none} .bank{padding:6px 10px} .token{width:96px} }
+
+    .card{
+      border:2px solid #f0e5ff;
+      border-radius: 16px;
+      padding: 14px;
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      transition:.2s border-color, .2s box-shadow, .2s transform;
+      background:#fff;
+    }
+
+    .def{
+      font-size: clamp(15px, 1.2vw + 8px, 18px);
+    }
+
+    .slot{
+      background: #faf7ff;
+      border:2px dashed #c9b5e7;
+      border-radius: 12px;
+      min-height: 52px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 6px 10px;
+      color:#6a4aa6;
+      font-weight:800;
+      letter-spacing:.2px;
+    }
+    .slot.filled{
+      border-style: solid;
+      border-color:#e5d8fb;
+      background:#fff;
+    }
+    .card.correct{border-color: #b8ebd0; box-shadow: 0 0 0 3px rgba(34,170,102,.15)}
+    .card.wrong{border-color: #e8707f; box-shadow: 0 0 0 3px rgba(204,51,68,.18); animation:nope .4s}
+    @keyframes nope{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+
+    .status{
+      text-align:center;
+      margin-top: 14px;
+      min-height: 26px;
+      font-weight:700;
+      color: var(--muted);
+    }
+
+    .confetti{pointer-events:none; position:fixed; inset:0; display:none}
+    .confetti.active{display:block}
+    .confetti i{
+      position:absolute; width:10px; height:14px; opacity:0; animation: drop 1600ms forwards ease-in;
+    }
+    @keyframes drop{
+      0%{transform: translateY(-10vh) rotate(0deg); opacity:.9}
+      100%{transform: translateY(110vh) rotate(520deg); opacity:0}
+    }
+
+  </style>
+</head>
+<body>
+
+  <div id="startScreen" class="start-screen">
+    <h1>Match the Literary Tools</h1>
+    <p style="margin-bottom: 30px; font-size: 1.1rem; color: #555;">Click start to begin the lesson and play music.</p>
+    <button id="startBtn" class="start-btn">Start Game ♫</button>
+  </div>
+
+  <div class="wrap" id="gameWrap">
+    <header>
+      <h1 class="game-title">Match the Literary Tools</h1>
+      <p class="sub">Match each tool’s badge with its definition.</p>
+    </header>
+
+    <div class="ui">
+      <button id="musicToggle">Pause Music</button>
+      <button id="reshuffle">Shuffle Word Bank</button>
+      <button id="reset">Reset</button>
+      <span class="chip" id="progress">0 / 4 correct</span>
+    </div>
+
+    <div class="layout">
+      <section class="board" aria-live="polite">
+        <h2>Definitions</h2>
+        <div id="cards" class="cards" style="display:grid; gap:14px"></div>
+        <div class="status" id="status"></div>
+      </section>
+
+      <aside class="bank">
+        <h2>Word Bank</h2>
+        <p class="hint">Drag a badge to its definition, or click it and then click the box.</p>
+        <div id="tokens" class="tokens" aria-label="Word Bank"></div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="confetti" id="confetti"></div>
+  
+  <audio id="bgm" loop>
+    <source src="Classical_Haze_2025-12-23T141829.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+  (function(){
+    // --- Audio & Start Screen Logic ---
+    const startScreen = document.getElementById('startScreen');
+    const startBtn = document.getElementById('startBtn');
+    const gameWrap = document.getElementById('gameWrap');
+    const bgm = document.getElementById('bgm');
+    const musicToggle = document.getElementById('musicToggle');
+    let isPlaying = false;
+
+    // The user MUST interact with the document first to allow audio
+    startBtn.addEventListener('click', () => {
+      // Hide start screen
+      startScreen.classList.add('hidden');
+      // Show game
+      gameWrap.classList.add('visible');
+      // Play Audio
+      bgm.play().then(() => {
+        isPlaying = true;
+        musicToggle.textContent = "Pause Music";
+      }).catch(err => {
+        console.warn("Audio blocked:", err);
+        musicToggle.textContent = "Play Music";
+      });
+    });
+
+    // Toggle button logic
+    musicToggle.addEventListener('click', () => {
+      if(isPlaying){
+        bgm.pause();
+        musicToggle.textContent = "Play Music";
+      } else {
+        bgm.play();
+        musicToggle.textContent = "Pause Music";
+      }
+      isPlaying = !isPlaying;
+    });
+
+
+    // --- Game Logic ---
+    const DEFINITIONS = [
+      {
+        key: "Historical Criticism",
+        text: "The literary tool of understanding writing in the historical, cultural, and biographical context of the author, as a means of 'getting at' the intended meaning of their text."
+      },
+      {
+        key: "Genre Criticism",
+        text: "The literary tool of understanding writing in the context of the literary genre and conventions in which an author composed a text, as a means of 'getting at' the intended meaning of their text."
+      },
+      {
+        key: "Source Criticism",
+        text: "The literary tool of understanding writing in the context of the original and independent sources that went into the composite text as we see it today, as a means of 'getting at' the intended meaning of the text."
+      },
+      {
+        key: "Allegorical Criticism",
+        text: "The (theological) literary tool of understanding divinely inspired writing in the context of the full body of divinely inspired texts and tradition, the canonical context, as a means of 'getting at' the divinely intended meaning of the text."
+      }
+    ];
+    const TOTAL = DEFINITIONS.length;
+
+    const BADGE = { "Historical Criticism": "art/badge-historical.webp", "Genre Criticism": "art/badge-genre.webp", "Source Criticism": "art/badge-source.webp", "Allegorical Criticism": "art/badge-allegorical.webp" };
+    const badge = key => `<img src="${BADGE[key]}" alt="${key}" width="560" height="456" draggable="false">`;
+    let selectedToken = null;
+
+    const cardsEl = document.getElementById('cards');
+    const tokensEl = document.getElementById('tokens');
+    const statusEl = document.getElementById('status');
+    const progressEl = document.getElementById('progress');
+    const confettiEl = document.getElementById('confetti');
+
+    function shuffle(arr){
+      const a = [...arr];
+      for(let i=a.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [a[i],a[j]] = [a[j],a[i]];
+      }
+      return a;
+    }
+
+    let state = {
+      placed: {}, // slotId -> key
+      correct: 0
+    };
+
+    function renderBoard(){
+      cardsEl.innerHTML = '';
+      const shuffledDefs = shuffle(DEFINITIONS);
+      shuffledDefs.forEach((d, idx) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.dataset.answer = d.key;
+        card.innerHTML = `
+          <div class="def">${d.text}</div>
+          <div class="slot" data-slot="${idx}" tabindex="0" role="button" aria-label="Put a badge here">Drop here</div>
+        `;
+        cardsEl.appendChild(card);
+      });
+    }
+
+    function renderTokens(){
+      tokensEl.innerHTML = '';
+      pick(null);
+      shuffle(DEFINITIONS.map(d=>d.key)).filter(key => !Object.values(state.placed).includes(key)).forEach(key => {
+        const t = document.createElement('div');
+        t.className = 'token';
+        t.innerHTML = badge(key);
+        t.tabIndex = 0;
+        t.setAttribute('role','button');
+        t.setAttribute('draggable','true');
+        t.dataset.key = key;
+        tokensEl.appendChild(t);
+      });
+    }
+
+    function reset(){
+      state = { placed:{}, correct:0 };
+      renderBoard();
+      renderTokens();
+      statusEl.textContent = '';
+      progressEl.textContent = `0 / ${TOTAL} correct`;
+      confettiEl.classList.remove('active');
+    }
+
+    function pick(token){
+      if(selectedToken) selectedToken.classList.remove('selected');
+      selectedToken = token;
+      if(token) token.classList.add('selected');
+      cardsEl.classList.toggle('picking', !!token);
+    }
+
+    function updateProgress(){
+      progressEl.textContent = `${state.correct} / ${TOTAL} correct`;
+      if(state.correct === TOTAL){
+        statusEl.textContent = 'Great job! All matched!';
+        celebrate();
+      }
+    }
+
+    function celebrate(){
+      confettiEl.innerHTML = '';
+      for(let i=0;i<60;i++){
+        const dot = document.createElement('i');
+        const x = Math.random()*100;
+        const delay = Math.random()*500;
+        dot.style.left = x + 'vw';
+        dot.style.top = '-6vh';
+        dot.style.background = `hsl(${Math.floor(Math.random()*360)}, 80%, 60%)`;
+        dot.style.animationDelay = delay+'ms';
+        confettiEl.appendChild(dot);
+      }
+      confettiEl.classList.add('active');
+      setTimeout(()=>confettiEl.classList.remove('active'), 1800);
+    }
+
+    function enableDnD(){
+      const onSelect = token => pick(selectedToken === token ? null : token);
+
+      // Click-to-place (mobile friendly)
+      tokensEl.addEventListener('click', e => {
+        const token = e.target.closest('.token');
+        if(!token) return;
+        onSelect(token);
+      });
+
+      cardsEl.addEventListener('click', e => {
+        const card = e.target.closest('.card');
+        if(!card || !selectedToken) return;
+        tryPlace(selectedToken, card.querySelector('.slot'));
+      });
+
+      // Keyboard support
+      tokensEl.addEventListener('keydown', e => {
+        const token = e.target.closest('.token');
+        if(!token) return;
+        if(e.key === 'Enter' || e.key === ' '){
+          e.preventDefault();
+          onSelect(token);
+        }
+      });
+      cardsEl.addEventListener('keydown', e => {
+        const slot = e.target.closest('.slot');
+        if(!slot) return;
+        if((e.key === 'Enter' || e.key === ' ') && selectedToken){
+          e.preventDefault();
+          tryPlace(selectedToken, slot);
+        }
+      });
+
+      // Drag & drop
+      tokensEl.addEventListener('dragstart', e => {
+        const t = e.target.closest('.token');
+        if(!t) return;
+        e.dataTransfer.setData('text/plain', t.dataset.key);
+        e.dataTransfer.setDragImage(t.querySelector('img'), 90, 70);
+        setTimeout(()=> pick(t), 0);
+      });
+      tokensEl.addEventListener('dragend', () => pick(null));
+      cardsEl.addEventListener('dragover', e => e.preventDefault());
+      cardsEl.addEventListener('drop', e => {
+        e.preventDefault();
+        const key = e.dataTransfer.getData('text/plain');
+        const slot = e.target.closest('.card')?.querySelector('.slot');
+        if(!slot) return;
+        const token = [...tokensEl.children].find(n => n.dataset.key===key);
+        if(token) tryPlace(token, slot);
+      });
+
+      function tryPlace(token, slot){
+        if(slot.classList.contains('filled')){
+          statusEl.textContent = 'That slot is already filled.';
+          return;
+        }
+        const card = slot.closest('.card');
+        const correctKey = card.dataset.answer;
+        const chosenKey = token.dataset.key;
+
+        const isCorrect = (chosenKey === correctKey);
+        pick(null);
+        if(!isCorrect){ // the badge goes back to the word bank, so you can try again
+          card.classList.remove('wrong'); void card.offsetWidth; card.classList.add('wrong');
+          setTimeout(()=>card.classList.remove('wrong'), 1100);
+          statusEl.textContent = 'Not quite. Read the definition again and try another badge.';
+          return;
+        }
+        slot.innerHTML = badge(chosenKey);
+        slot.classList.add('filled');
+        state.placed[slot.dataset.slot] = chosenKey;
+        token.remove(); // remove from bank
+        card.classList.remove('wrong','correct');
+        card.classList.add('correct');
+        state.correct += 1;
+        statusEl.textContent = 'Nice! Correct match.';
+        updateProgress();
+      }
+    }
+
+    // Wire up buttons
+    document.getElementById('reset').addEventListener('click', reset);
+    document.getElementById('reshuffle').addEventListener('click', () => {
+      // only reshuffle the bank
+      renderTokens();
+      statusEl.textContent = 'Word bank shuffled.';
+    });
+
+    // Kick off
+    reset();
+    enableDnD();
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><!--share--><meta name="description" content="Explore a library maze and bring the right tool to each reader."><meta property="og:type" content="website"><meta property="og:site_name" content="The Jacobs Theology Show"><meta property="og:title" content="Find the Literary Tools | The Jacobs Theology Show"><meta property="og:description" content="Explore a library maze and bring the right tool to each reader."><meta property="og:url" content="https://www.jacobstheologyshow.com/findtheliterarytools.html"><meta property="og:image" content="https://www.jacobstheologyshow.com/share-catective.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Biblical Catective with his magnifying glass and a book"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Find the Literary Tools | The Jacobs Theology Show"><meta name="twitter:description" content="Explore a library maze and bring the right tool to each reader."><meta name="twitter:image" content="https://www.jacobstheologyshow.com/share-catective.jpg"><!--/share-->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Find the Literary Tools</title>
+<link rel="icon" href="cat-cursor.webp">
+<style>
+@font-face{font-family:Baloo;src:url(fonts/baloo-2-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Baloo;src:url(fonts/baloo-2-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:Lucky;src:url(fonts/luckiest-guy-latin-400-normal.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#1d120c}
+body{font:600 19px/1.35 Baloo,system-ui,sans-serif;color:#3a2115;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#view#view#view,#conf#conf#conf{max-width:none!important;max-height:none!important}
+#view#view#view{position:fixed!important;inset:0!important;margin:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;display:block;touch-action:none;cursor:pointer}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:4px solid #fff;outline-offset:2px;box-shadow:0 0 0 8px #3a2115}
+.hud{position:fixed;z-index:10;pointer-events:none}
+#goal{left:14px;top:12px;max-width:min(560px,calc(100vw - 330px));background:#fff8e6;border:4px solid #3a2115;border-radius:18px;padding:8px 18px 9px;box-shadow:0 5px 0 #3a211566}
+#goal small{display:block;font-weight:800;font-size:14px;letter-spacing:.04em;color:#b0502a}
+#goal b{font-weight:800;font-size:21px;line-height:1.2;display:block}
+#tray{right:70px;top:10px;display:flex;gap:4px;background:#fff8e6;border:4px solid #3a2115;border-radius:18px;padding:5px 10px;box-shadow:0 5px 0 #3a211566}
+#tray img{width:66px;height:54px;filter:grayscale(1) brightness(1.5) opacity(.28);transition:.4s}
+#tray img.got{filter:none}
+#tray img.pop{animation:pop .7s}
+@keyframes pop{0%{transform:scale(.2) rotate(-25deg)}60%{transform:scale(1.5) rotate(8deg)}}
+#help{position:fixed;z-index:11;right:14px;top:14px;width:46px;height:46px;border-radius:50%;border:4px solid #3a2115;background:#ffcf4a;font-weight:800;font-size:24px;line-height:1;display:grid;place-items:center;padding:0}
+#carry{left:12px;right:12px;margin:0 auto;bottom:20px;width:min(640px,calc(100vw - 150px));background:#fff8e6;border:4px solid #3a2115;border-radius:20px;padding:10px 20px 12px;text-align:center;box-shadow:0 5px 0 #3a211566;animation:rise .3s}
+#carry small{display:block;font-size:15px;color:#7a5a40}
+#carry q,#carry b{font-weight:800;font-size:23px;line-height:1.22;quotes:none}
+#carry .bot{display:block;color:#1f6f7a;font-weight:800}
+@keyframes rise{from{translate:0 40px;opacity:0}}
+#toast{left:12px;right:12px;margin:0 auto;bottom:22px;width:fit-content;max-width:min(620px,calc(100vw - 24px));background:#2f8f4e;color:#fff;border:4px solid #3a2115;border-radius:18px;padding:9px 20px;font-weight:800;font-size:20px;text-align:center;opacity:0;transition:opacity .2s}
+body.carry #toast{bottom:128px}#toast.on{opacity:1}#toast.no{background:#c8503a}#toast.tip{background:#2f5a8a}
+#fade{position:fixed;inset:0;z-index:30;background:#1d120c;color:#ffe9b8;display:grid;place-content:center;text-align:center;opacity:0;pointer-events:none;transition:opacity .35s}
+#fade.on{opacity:1}
+#fade h2{font:400 clamp(38px,7vw,84px)/1 Lucky,Baloo,sans-serif;color:#ffcf4a}#fade p{font-size:clamp(18px,2.4vw,26px);margin-top:10px}
+#modal{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:#1d120cb8;padding:14px;overflow:auto}
+#modal.on{display:grid}
+.card{position:relative;background:#fff8e6;border:6px solid #3a2115;border-radius:28px;box-shadow:0 10px 0 #0006;padding:26px 32px 28px;width:min(780px,100%);text-align:center;animation:card .3s cubic-bezier(.2,1.4,.4,1)}
+@keyframes card{from{transform:scale(.8);opacity:0}}
+.card h1,.card h2{font:400 44px/1.02 Lucky,Baloo,sans-serif;color:#c8503a;letter-spacing:.01em}
+.card h1{font-size:clamp(34px,6vw,62px)}
+.card p{margin-top:12px;font-size:21px}
+.card .q{font-weight:800;font-size:24px;color:#2f5a8a}
+.go{margin-top:20px;background:#ffcf4a;border:4px solid #3a2115;border-radius:999px;padding:8px 34px 9px;font-weight:800;font-size:24px;box-shadow:0 5px 0 #3a2115;transition:transform .1s}
+.go:hover{transform:translateY(-2px)}.go:active{transform:translateY(4px);box-shadow:0 1px 0 #3a2115}
+.go.alt{background:#fff;color:#3a2115;font-size:19px;padding:6px 22px}
+.start{display:grid;grid-template-columns:220px 1fr;gap:8px 26px;align-items:center;text-align:left}
+.start .who{width:220px}.start .how,.start>p{grid-column:1/-1}.start>p{text-align:center;margin-top:2px}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px;text-align:center}
+.how div{background:#fff;border:3px solid #e2cfa4;border-radius:18px;padding:10px 10px 12px;font-size:17px;line-height:1.25}
+.how i{display:block;height:74px;margin-bottom:6px;background-repeat:no-repeat;background-position:center;background-size:contain}
+.how b{font-weight:800}
+.tool .got{display:flex;justify-content:center;align-items:flex-end;gap:18px;margin-bottom:12px}.tool img{width:min(300px,56%);height:auto;animation:pop .7s}.tool .got canvas{height:226px;width:auto;animation:pop .7s .15s backwards}
+.tool .wear{background:#fff;border:3px solid #e2cfa4;border-radius:16px;padding:8px 16px 9px;font-size:19px;margin-top:14px}.tool .wear b{font-weight:800;color:#b0502a}
+.bible{width:min(860px,100%)}.bible .find{margin-top:4px;font-size:19px;color:#7a5a40}
+.pages{display:grid;grid-template-columns:1fr 1fr;gap:10px 44px;margin-top:14px;background:linear-gradient(90deg,#fffdf4,#fbf2dc 47%,#d9c295 50%,#fbf2dc 53%,#fffdf4);border:8px solid #7a3b22;border-radius:14px;padding:20px 22px;font-family:Georgia,serif}
+.pages button,.pages .hole{min-height:84px;border-radius:7px;padding:9px 12px;font:600 19px/1.28 Georgia,serif;text-align:left}
+.pages button{background:#fff3b8;border:2px dashed #b98a2e;color:#2d1b10;transition:.14s}.pages button:hover,.pages button:focus-visible{transform:rotate(-1.2deg) scale(1.03);background:#ffe88a;box-shadow:0 6px 12px #0003}
+.pages button.rip{transform:translateY(-34px) rotate(-7deg);opacity:0;transition:.25s}
+.pages .hole{background:#c9b48c;box-shadow:inset 0 4px 9px #0005;color:#8a7348}
+sup{font-size:.62em;font-weight:700;color:#b0502a;line-height:0}
+.src{width:min(820px,100%)}.src .pages{gap:9px 44px;margin-top:9px;padding:16px 20px}.src .pages p{margin:0;font:600 18px/1.28 Georgia,serif;text-align:left;border-radius:7px;padding:8px 12px;display:grid;align-content:center;grid-template-columns:auto 1fr;gap:0 9px}.src sup{line-height:2}
+.key{display:flex;justify-content:center;gap:10px;margin-top:9px}.key span{font-weight:800;font-size:16px;border-radius:999px;padding:2px 14px 3px}.src .s0{background:#fbe3a4;color:#5b4108;box-shadow:inset 0 0 0 2px #c8952a}.src .s1{background:#ffd3df;color:#7a1f40;box-shadow:inset 0 0 0 2px #d8567e}
+.reader{display:grid;grid-template-columns:210px 1fr;gap:0 24px;text-align:left;align-items:center}
+.reader .who{width:210px}
+.say{position:relative;background:#fff;border:4px solid #3a2115;border-radius:24px;padding:16px 22px 18px;font-weight:800;font-size:25px;line-height:1.25}
+.say:before{content:"";position:absolute;left:-17px;top:calc(50% - 13px);width:26px;height:26px;background:#fff;border:solid #3a2115;border-width:0 0 4px 4px;transform:rotate(45deg)}
+.say small{display:block;font-size:.68em;color:#b0502a;letter-spacing:.03em;margin-bottom:2px}.mentor .say{font-weight:600}.mentor .say b{font-weight:800}.mentor .go,.miss .go{grid-column:1/-1;justify-self:center}.miss .go{margin-top:12px}
+.pick{grid-column:1/-1;margin-top:14px;text-align:center}
+.pick p{font-size:19px;margin:0 0 6px;min-height:27px}
+.pick p.no{color:#c02f2a;font-weight:800}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.badges button{border:4px solid #e2cfa4;background:#fff;border-radius:22px;padding:10px 8px 8px;transition:.12s;position:relative}
+.badges button:hover{border-color:#ffb020;transform:translateY(-4px)}
+.badges button img{width:100%;max-width:190px;height:auto;display:block;margin:auto}
+.badges button:disabled{opacity:.35;transform:none;border-color:#e2cfa4;cursor:default}
+.badges button.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-9px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+
+.file .find{grid-column:1/-1;text-align:center;font-size:21px;margin-top:16px}.file .go{grid-column:1/-1;justify-self:center}
+.sum{padding-top:20px}.sum .q{font-size:21px;margin-top:6px}
+.rows{display:grid;gap:8px;margin-top:12px;text-align:left}
+.rows div{display:grid;grid-template-columns:72px 1fr;gap:14px;align-items:center;background:#fff;border:3px solid #e2cfa4;border-radius:16px;padding:6px 14px 7px 10px}
+.rows i{display:grid;align-items:center;height:62px}.rows i canvas{height:56px;width:100%;object-fit:contain}
+.rows p{margin:0;font-size:18px;line-height:1.24}.rows small{display:block;font-weight:800;font-size:13px;letter-spacing:.04em;color:#b0502a}.rows b{font-weight:800}
+.rows.n4{grid-template-columns:1fr 1fr}.rows.n4 div{grid-template-columns:54px 1fr;gap:10px}.rows.n4 i canvas{height:52px}
+.sum .ans{background:#cdeccd;border:3px solid #2f8f4e;border-radius:16px;padding:9px 16px 10px;font-size:21px;margin-top:10px}.sum .ans b{font-weight:800}
+.solved{display:grid;grid-template-columns:170px 1fr;gap:20px;align-items:center;text-align:left}
+.solved img{width:170px;height:auto;animation:pop .6s}.solved p{font-size:22px;margin:0}
+.end{padding-top:18px}.end .row{display:flex;justify-content:center;align-items:end;gap:6px}
+.end .stars canvas{width:84px;height:84px}
+.end .stars canvas:nth-child(2){width:110px;height:110px}
+.end .bs{display:flex;justify-content:center;gap:10px;margin-top:8px}.end .bs img{width:112px;height:auto}
+.stats{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 12px;margin-top:12px}
+.stats span{background:#fff;border:3px solid #e2cfa4;border-radius:14px;padding:4px 14px;font-size:18px}.stats b{font-weight:800}
+#conf{position:fixed;inset:0;z-index:50;pointer-events:none;width:100%;height:100%}
+.hide{display:none!important}
+body.modal #tpad,body.fading #tpad{display:none!important}
+@media (pointer:coarse){#carry{bottom:auto;top:88px;width:min(620px,calc(100vw - 24px));padding:6px 14px 8px}#carry q,#carry b{font-size:19px;display:block}#toast{bottom:auto;top:92px}body.carry #toast{top:auto;bottom:240px}}
+@media (max-width:760px){
+ body{font-size:17px}
+ #goal{left:8px;top:8px;max-width:calc(100vw - 112px);padding:5px 12px 6px;border-width:3px;border-radius:14px}#goal small{font-size:12px}#goal b{font-size:17px}
+ #tray{right:auto;left:8px;top:auto;bottom:calc(168px + env(safe-area-inset-bottom));padding:3px 6px;border-width:3px;border-radius:14px}#tray img{width:44px;height:36px}
+ #help{right:50px;top:8px;width:36px;height:36px;border-width:3px;font-size:19px}
+ #toast{font-size:17px}
+ .card{padding:18px 16px 20px;border-width:5px;border-radius:22px}.card h2{font-size:32px}.card p{font-size:18px}.card .q{font-size:20px}
+ .start{grid-template-columns:104px 1fr;gap:4px 12px}.start .who{width:104px}.start h1{font-size:32px}.start>div>p{font-size:16px;margin-top:6px}.how{gap:6px}.how div{font-size:14px;padding:6px 5px 8px;border-radius:13px}.how i{height:50px}
+ .reader{grid-template-columns:92px 1fr;gap:0 16px}.reader .who{width:92px}.say{font-size:19px;padding:11px 14px 12px}.pick p{font-size:16px}.badges{gap:6px}.badges button{padding:6px 3px;border-width:3px;border-radius:15px}
+ .tool .got{gap:8px}.tool .got canvas{height:138px}.tool .got img{width:170px}.tool .wear{font-size:16px;padding:6px 10px 7px;margin-top:10px}
+ .pages{grid-template-columns:1fr;gap:7px;padding:10px;border-width:6px;background:#fffdf4}.pages button,.pages .hole{min-height:58px;font-size:16.5px;padding:7px 10px}
+ .src .pages{gap:6px;padding:9px}.src .pages p{font-size:15.5px;padding:6px 9px}.key{gap:6px;margin-top:7px}.key span{font-size:13px;padding:2px 9px 3px}
+ .file .find{font-size:18px;margin-top:12px}.sum .q{font-size:17px}.rows{gap:6px;margin-top:9px}.rows div{grid-template-columns:48px 1fr;gap:9px;padding:4px 9px 5px 6px}.rows i{height:46px}.rows i canvas,.rows.n4 i canvas{height:39px}.rows p{font-size:15.5px;line-height:1.2}.rows small{font-size:11.5px}.rows.n4{grid-template-columns:1fr}.rows.n4 div{grid-template-columns:48px 1fr}.sum .ans{font-size:17px;padding:7px 11px 8px;margin-top:8px}
+ .solved{grid-template-columns:96px 1fr;gap:12px}.solved img{width:96px}.solved p{font-size:18px}
+ .end .stars canvas{width:62px;height:62px}.end .stars canvas:nth-child(2){width:82px;height:82px}.end .bs img{width:84px}.stats span{font-size:15px;padding:2px 10px}
+}
+@media (max-width:760px) and (max-height:740px) and (orientation:portrait){.tool .got canvas{height:104px!important}.tool .got img{width:128px!important}.tool .wear{font-size:14.5px!important;padding:5px 9px 6px!important}.tool p{font-size:15px!important}.src .pages p{font-size:14px!important;padding:5px 8px!important}.pages button,.pages .hole{min-height:50px!important}.sum{padding-top:12px}.sum h2{font-size:27px}.sum .q{font-size:15px}.rows{gap:4px;margin-top:6px}.rows div{padding:2px 8px 3px 5px}.rows p{font-size:14px}.sum .ans{font-size:15px;padding:5px 9px 6px;margin-top:6px}.sum .go{margin-top:9px;font-size:20px;padding:5px 28px 6px}}
+@media (orientation:landscape) and (max-height:560px){
+ .miss .badges{display:none}
+ #goal{left:8px;top:6px;max-width:44vw;padding:4px 12px 5px;border-width:3px}#goal small{font-size:11px}#goal b{font-size:16px}
+ #tray{left:auto;bottom:auto;right:104px;top:6px;padding:3px 6px;border-width:3px}#tray img{width:42px;height:34px}
+ #help{right:54px;top:8px;width:36px;height:36px;border-width:3px;font-size:19px}
+ #carry{top:auto;bottom:8px;width:44vw;padding:3px 10px 5px;border-width:3px}#carry small{display:none}#carry q,#carry b{font-size:16px;line-height:1.18}
+ #toast,body.carry #toast{font-size:16px;top:auto;bottom:10px;max-width:46vw;padding:4px 14px;border-width:3px}body.carry #toast{bottom:66px}
+ .card{padding:12px 20px 14px;border-width:4px}.card h2{font-size:27px}.card p{margin-top:6px;font-size:16px}.card .q{font-size:18px}.go{margin-top:9px;font-size:19px;padding:4px 26px 5px}
+ .start{grid-template-columns:96px 1fr;gap:2px 16px}.start .who{width:96px}.start h1{font-size:30px}.how{margin-top:6px}.how div{padding:4px 6px 6px;font-size:14px}.how i{height:36px;margin-bottom:2px}
+ .tool{display:grid;grid-template-columns:240px 1fr;gap:0 16px;text-align:left}.tool .got{grid-row:1/6;gap:4px;align-items:center}.tool .got img{width:134px}.tool .got canvas{height:134px}.tool .wear{font-size:14.5px;padding:4px 10px 5px;margin-top:6px}.tool .go{justify-self:start}
+ .bible{width:min(800px,100%)}.bible .find{font-size:14px;margin-top:0}.pages{grid-template-columns:1fr 1fr;gap:6px 30px;background:linear-gradient(90deg,#fffdf4,#fbf2dc 47%,#d9c295 50%,#fbf2dc 53%,#fffdf4);padding:9px 12px;margin-top:6px;border-width:5px}.pages button,.pages .hole{min-height:50px;font-size:14.5px;padding:5px 9px;line-height:1.2}
+ .src .pages{gap:5px 30px;padding:7px 12px;margin-top:5px}.src .pages p{font-size:13.5px;padding:4px 9px;line-height:1.2}.key{margin-top:4px}.key span{font-size:12.5px;padding:0 11px 1px}
+ .reader{grid-template-columns:86px 1fr;gap:0 16px}.reader .who{width:86px}.say{font-size:18px;padding:9px 14px}.pick{margin-top:6px}.pick p{font-size:15px;min-height:20px;margin-bottom:3px}.badges button{padding:4px}.badges button img{max-width:104px}
+ .file .find{font-size:16px;margin-top:6px}.sum{width:min(800px,100%)}.sum h2{font-size:22px}.sum .q{font-size:15px;margin-top:2px}.rows{grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.rows.n4{grid-template-columns:1fr 1fr}.rows div,.rows.n4 div{grid-template-columns:38px 1fr;gap:7px;padding:3px 7px 4px 5px}.rows i{height:36px}.rows i canvas,.rows.n4 i canvas{height:31px}.rows p{margin:0;font-size:13.5px;line-height:1.18}.rows small{font-size:10.5px}.sum .ans{font-size:15px;padding:4px 12px 5px;margin-top:6px}.sum .go{margin-top:7px;font-size:17px}
+ .solved{grid-template-columns:100px 1fr}.solved img{width:100px}.solved p{font-size:17px}
+ .end .stars canvas{width:44px;height:44px}.end .stars canvas:nth-child(2){width:56px;height:56px}.end .bs{display:none}
+}
+@media (orientation:landscape) and (max-height:400px){.start .who{width:74px}.start h1{font-size:26px}.start>p{font-size:14px!important}.how i{height:28px}.card{padding:8px 18px 10px}}
+@media (pointer:coarse) and (min-width:701px) and (min-height:561px){body #gmus{top:15px;bottom:auto}#help{right:68px}#tray{right:124px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+.ctl{font-size:18px}
+@media (max-width:600px){.card .ctl{font-size:15px;line-height:1.35}}
+@media (min-width:601px) and (max-height:760px){.start{gap:4px 20px}.start .who{width:150px}.start h1{font-size:40px;line-height:1.05}.start>div>p{margin-top:6px}.how{margin-top:8px}.how i{height:52px}.how div{padding:6px 10px 8px;font-size:16px}.card .ctl{font-size:16px;line-height:1.35}}
+@media (min-width:601px) and (max-height:480px){.start .who{width:74px}.start h1{font-size:26px}.how i{height:28px;margin-bottom:2px}.how div{padding:4px 6px 6px;font-size:14px}.card .ctl{font-size:14px}}
+@media (max-width:600px) and (max-height:680px){.start h1{font-size:26px}.start>div>p{font-size:15px;line-height:1.3}.how i{height:38px}.how div{font-size:13.5px}.card .ctl{font-size:14px}}
+/* the text is the star */
+.text{background:linear-gradient(#fffdf4,#fbf0d6);border:5px solid #7a3b22;box-shadow:inset 0 0 0 4px #fffdf4,inset 0 0 0 6px #d9b874;border-radius:14px;padding:22px 28px 18px;margin-top:10px}
+.text blockquote{margin:0;font:600 27px/1.42 Georgia,serif;color:#2d1b10;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.text blockquote p{margin:0;font:inherit;color:inherit}
+.text cite{display:block;font:800 17px/1.3 Baloo,sans-serif;color:#b0502a;margin-top:10px}
+.text.n2{display:grid;grid-template-columns:1fr 1fr;gap:0 44px;background:linear-gradient(90deg,#fffdf4,#fbf2dc 47%,#d9c295 50%,#fbf2dc 53%,#fffdf4);box-shadow:none}.text.n2 blockquote{font-size:23px}
+.card em{font-style:normal;border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.card em.dim{border-radius:0;border-bottom:4px dotted #c8503a}
+.card em.lit{background:#ffdf6b;box-shadow:0 0 0 3px #ffdf6b}
+.card em.s1.lit{background:#ffbdd0;box-shadow:0 0 0 3px #ffbdd0}
+.card em.fresh{animation:light 1.5s .25s backwards}
+@keyframes light{0%{background:transparent;box-shadow:none}45%{background:#fff3a8;box-shadow:0 0 0 4px #fff3a8,0 0 26px 12px #ffc93c}}
+.kick{display:inline-block;background:#c8503a;color:#fff;font-weight:800;font-size:19px;border-radius:999px;padding:3px 20px 4px}
+.ask{display:grid;grid-template-columns:120px 1fr;gap:0 26px;align-items:center;margin-top:16px;text-align:left}.ask .who{width:auto;height:128px;justify-self:center}
+.ask .bot{display:block;color:#1f6f7a;font-weight:800}.ask .say{justify-self:start}.src .pages em.lit{background:#fff2b0;box-shadow:0 0 0 2px #fff2b0}.src .pages em.s1.lit{background:#fff0f4;box-shadow:0 0 0 2px #fff0f4}
+.say b{font-weight:800}.ask .say{font-weight:600;font-size:23px}
+.why{text-align:center}.why b{font-weight:800}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.opts button{background:#fff;border:4px solid #3a2115;border-radius:18px;padding:10px 12px;font-weight:800;font-size:18px;line-height:1.22;box-shadow:0 4px 0 #3a211555;transition:.12s}
+.opts button:hover{background:#fff3b8;transform:translateY(-3px)}.opts button:disabled{opacity:.4;background:#f3d6cf;transform:none;box-shadow:none;cursor:default}
+.card .msg{color:#c02f2a;font-weight:800;font-size:18px;margin-top:8px}.msg:empty{display:none}
+.kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.kinds div{background:linear-gradient(#fffdf4,#fbf0d6);border:4px solid #7a3b22;border-radius:12px;padding:8px 12px 12px}.kinds small{font-weight:800;font-size:15px;color:#b0502a;letter-spacing:.04em}
+.kinds p{margin:4px 0 0;font:600 18px/1.35 Georgia,serif;color:#2d1b10}
+.sum .q{margin-top:12px}
+.reader .text{grid-column:1/-1;margin:0 0 14px}.reader .text blockquote{font-size:23px}.reader .text.n2 blockquote{font-size:20px}
+.reader .who{height:150px;width:auto;justify-self:center}.reader{grid-template-columns:150px 1fr}
+.mentor .who{height:auto;width:150px}
+.case .solved{margin-top:14px}
+#goal.open{pointer-events:auto;cursor:pointer}#goal u{display:none;margin-left:10px;color:#1f6f7a;text-underline-offset:2px}#goal.open u{display:inline}
+.card .fine{font-size:14px;color:#7a5a40}
+@media (max-width:760px){
+ .text{padding:14px 14px 12px;border-width:4px}.text blockquote{font-size:20px;line-height:1.38}.text cite{font-size:14.5px;margin-top:6px}.text.n2{gap:0 26px;padding:12px 11px}.text.n2 blockquote{font-size:17px}
+ .kick{font-size:16px;padding:2px 14px 3px}.ask{grid-template-columns:70px 1fr;gap:0 20px;margin-top:12px}.ask .who{height:92px}.ask .say{font-size:18.5px;padding:10px 14px 11px}
+ .card .why{font-size:17.5px}.opts{grid-template-columns:1fr;gap:7px}.opts button{font-size:17px;padding:7px 10px;border-width:3px;border-radius:14px}
+ .kinds{grid-template-columns:1fr;gap:6px}.kinds div{padding:4px 10px 7px;border-width:3px}.kinds p{font-size:16px;margin-top:0}
+ .reader{grid-template-columns:78px 1fr}.reader .who{width:auto;height:96px}.mentor .who{height:auto;width:78px}.reader .text{margin-bottom:10px}.reader .text blockquote{font-size:18px}.reader .text.n2 blockquote{font-size:16px}
+ #goal u{margin-left:6px}
+}
+@media (orientation:landscape) and (max-height:560px){
+ .text{padding:9px 16px 8px;margin-top:6px;border-width:4px}.text blockquote{font-size:18px;line-height:1.3}.text cite{font-size:13.5px;margin-top:4px}.text.n2 blockquote{font-size:16.5px}
+ .kick{font-size:14px;padding:1px 12px 2px}.ask{grid-template-columns:60px 1fr;gap:0 20px;margin-top:8px}.ask .who{height:66px}.ask .say{font-size:17px;padding:7px 14px}
+ .opts{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}.opts button{font-size:15px;padding:5px 8px;border-width:3px;border-radius:13px}
+ .kinds{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}.kinds div{padding:3px 8px 6px;border-width:3px}.kinds small{font-size:12px}.kinds p{font-size:14.5px;margin-top:0;line-height:1.25}
+ .sum .q{margin-top:6px}.card .msg{font-size:15px;margin-top:4px}
+ .reader{grid-template-columns:70px 1fr}.reader .who{width:auto;height:74px}.mentor .who{height:auto;width:70px}.reader .text{margin:0 0 7px}.reader .text blockquote{font-size:16px}.reader .text.n2 blockquote{font-size:15px}
+ .case .solved{margin-top:8px}
+}
+@media (max-width:760px),(max-height:560px){.say:before{width:17px;height:17px;left:-12px;top:calc(50% - 10px)}}
+@media (orientation:landscape) and (max-height:560px){body.carry #toast{bottom:92px}}
+@media (min-width:761px) and (max-height:760px){.tool .got canvas{height:190px}.tool img{width:min(260px,50%)}}
+@media (max-width:760px) and (max-height:700px) and (orientation:portrait){.sum h2{font-size:26px}.sum{padding:12px 14px 14px}.src .pages p{font-size:14px!important;padding:4px 8px!important}.sum .q{margin-top:7px;font-size:16.5px}.opts button{font-size:15.5px;padding:5px 10px}.card .msg{font-size:15.5px;margin-top:5px}.sum .text blockquote{font-size:18px;line-height:1.3}.miss .go{margin-top:6px}}
+
+#goal u{white-space:nowrap}
+@media (max-width:400px){#goal small{font-size:11px;letter-spacing:0}#goal u{margin-left:4px}}
+.nb{white-space:nowrap}#ctext u,.why u{text-decoration-thickness:3px;text-underline-offset:3px;text-decoration-color:#c8503a}
+@media (min-width:761px) and (max-height:760px){.reader:not(.mentor) .who{height:116px}.badges button{padding:6px}.badges button img{max-width:158px}.pick{margin-top:8px}.miss .go{margin-top:8px}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="The library maze"></canvas>
+<div class="hud" id="goal"><small><span id="gname" role="status"></span><u>Read the text</u></small><b id="gtext"></b></div>
+<div class="hud" id="tray"><img data-k="historical" src="art/badge-historical.webp" alt="Historical Criticism"><img data-k="genre" src="art/badge-genre.webp" alt="Genre Criticism"><img data-k="source" src="art/badge-source.webp" alt="Source Criticism"></div>
+<button id="help" aria-label="How to play">?</button>
+<div class="hud hide" id="carry"><small id="cask"></small><b id="ctext"></b></div>
+<div class="hud" id="toast" role="status"></div>
+<div id="fade" class="on"><p>Opening the library…</p></div>
+<div id="modal" role="dialog" aria-modal="true"><div id="card" class="card"></div></div>
+<canvas id="conf" class="hide"></canvas>
+<audio id="bgMusic" loop preload="auto" src="music/assets/audio/library-theme.mp3"></audio><audio id="historicalSound" src="sfx/library-historical.mp3" preload="auto"></audio><audio id="genreSound" src="sfx/library-genre.mp3" preload="auto"></audio><audio id="sourceSound" src="sfx/library-source.mp3" preload="auto"></audio><audio id="wrongSound" src="sfx/library-wrong.mp3" preload="auto"></audio><audio id="purrrfectSound" src="sfx/library-purrrfect.mp3" preload="auto"></audio>
+<script src="touchpad.js" data-keys="left,right,up,down,space" data-space="Action"></script><script src="gamemusic.js?v=3" data-own></script><script src="bloop.js"></script><script src="catvoice.js?v=4" data-game="tools"></script>
+<script>
+(()=>{
+'use strict'
+const ATLAS={"cat":{"f0":[0,0,159,286,49,5,248,304],"b0":[161,0,150,284,49,6,248,304],"s0":[313,0,151,286,58,3,248,304],"f1":[466,0,157,289,51,5,248,304],"b1":[625,0,150,287,52,6,248,304],"s1":[777,0,150,286,60,4,248,304],"f2":[929,0,156,290,52,7,248,304],"b2":[1087,0,150,287,53,8,248,304],"s2":[1239,0,150,286,61,6,248,304],"f3":[1391,0,157,289,51,5,248,304],"b3":[1550,0,150,287,52,6,248,304],"s3":[1702,0,150,286,60,4,248,304],"f4":[1854,0,159,286,49,5,248,304],"b4":[0,292,150,284,49,6,248,304],"s4":[152,292,151,286,58,3,248,304],"f5":[305,292,162,288,46,6,248,304],"b5":[469,292,150,286,46,7,248,304],"s5":[621,292,153,286,56,4,248,304],"f6":[776,292,162,289,46,8,248,304],"b6":[940,292,150,287,45,8,248,304],"s6":[1092,292,153,285,56,7,248,304],"f7":[1247,292,162,288,46,6,248,304],"b7":[1411,292,150,286,46,7,248,304],"s7":[1563,292,153,286,56,4,248,304],"i0":[1718,292,159,285,49,7,248,304],"j0":[1879,292,150,284,49,8,248,304],"i1":[0,583,159,285,49,7,248,304],"j1":[161,583,150,284,49,8,248,304],"i2":[313,583,159,285,49,7,248,304],"j2":[474,583,150,284,49,8,248,304],"i3":[626,583,159,285,49,8,248,304],"j3":[787,583,150,284,49,9,248,304],"cheer":[939,583,196,284,27,8,248,304],"ouch":[1137,583,163,284,45,8,248,304],"think":[1302,583,163,284,45,8,248,304]},"things":{"r_teen":[0,0,163,311,76,56,290,376],"r_teen_ok":[165,0,192,311,47,56,290,376],"r_grandma":[359,0,162,308,76,59,290,376],"r_grandma_ok":[523,0,193,308,45,59,290,376],"r_kid":[718,0,147,273,76,94,290,376],"r_kid_ok":[867,0,162,274,61,93,290,376],"r_prof2":[1031,0,163,314,76,53,290,376],"r_prof2_ok":[1196,0,193,315,46,52,290,376],"r_nun":[1391,0,160,307,76,60,290,376],"r_nun_ok":[1553,0,194,307,42,60,290,376],"r_kid2":[1749,0,147,261,76,106,290,376],"r_kid2_ok":[0,317,162,261,61,106,290,376],"mentor":[164,317,196,292,57,75,290,376],"mentor2":[362,317,180,293,73,74,290,376],"mentor_ok":[544,317,190,292,47,75,290,376],"bot0":[736,317,168,254,16,6,200,264],"bot1":[906,317,169,247,15,13,200,264],"bot2":[1077,317,168,254,16,6,200,264],"bot3":[1247,317,168,260,16,0,200,264],"bulb":[1417,317,216,216,22,12,260,260],"statue":[1635,317,126,243,17,2,160,250],"lamp":[1763,317,98,223,11,11,120,240],"case_show":[1863,317,178,229,11,0,200,232],"case_bio":[0,612,178,222,11,7,200,232],"case_bio_done":[180,612,178,229,11,0,200,232],"case_hist":[360,612,178,222,11,7,200,232],"case_hist_done":[540,612,178,229,11,0,200,232],"case_cult":[720,612,178,222,11,7,200,232],"case_cult_done":[900,612,178,229,11,0,200,232],"case_poem":[1080,612,178,222,11,7,200,232],"case_poem_done":[1260,612,178,229,11,0,200,232],"case_law":[1440,612,178,222,11,7,200,232],"case_law_done":[1620,612,178,229,11,0,200,232],"case_par":[1800,612,178,225,11,4,200,232],"case_par_done":[0,843,178,229,11,0,200,232],"case_one":[180,843,178,229,11,0,200,232],"case_one_done":[360,843,178,229,11,0,200,232],"case_two":[540,843,178,225,11,4,200,232],"case_two_done":[720,843,178,229,11,0,200,232],"bible00":[900,843,198,200,1,29,200,232],"bible01":[1100,843,198,200,1,29,200,232],"bible10":[1300,843,198,200,1,29,200,232],"bible11":[1500,843,199,226,1,3,200,232],"src_one0":[1701,843,168,228,16,1,200,232],"src_two0":[1871,843,168,228,16,1,200,232],"src_one1":[0,1074,168,228,16,1,200,232],"src_two1":[170,1074,168,228,16,1,200,232],"src_one2":[340,1074,171,229,16,0,200,232],"src_two2":[513,1074,171,229,16,0,200,232],"src_gone":[686,1074,168,116,16,113,200,232],"plant":[856,1074,140,193,0,13,140,212],"globe":[998,1074,129,194,10,12,140,212],"desk":[1129,1074,190,192,5,0,200,196],"bench":[1321,1074,190,192,5,0,200,196],"door":[1513,1074,140,184,0,0,140,184],"door_open":[1655,1074,140,184,0,0,140,184],"roll_one":[1797,1074,128,74,6,33,140,140],"roll_two":[0,1305,128,74,6,33,140,140],"clue_coins":[130,1305,113,108,18,23,140,140],"clue_helmet":[245,1305,102,119,19,7,140,140],"clue_meal":[349,1305,122,109,9,13,140,140],"clue_chains":[473,1305,122,72,9,31,140,140],"clue_laurel":[597,1305,132,127,4,4,140,140],"clue_debate":[731,1305,120,97,10,27,140,140],"clue_quill":[853,1305,78,125,42,5,140,140],"clue_library":[933,1305,140,140,0,0,140,140],"clue_lab":[1075,1305,116,61,12,39,140,140],"f_library":[1193,1305,128,128,0,0,128,128],"c_library":[1323,1305,128,128,0,0,128,128],"f_grand":[1453,1305,128,128,0,0,128,128],"c_grand":[1583,1305,128,128,0,0,128,128],"f_museum":[1713,1305,128,128,0,0,128,128],"c_museum":[1843,1305,128,128,0,0,128,128],"f_lab":[0,1447,128,128,0,0,128,128],"c_lab":[130,1447,128,128,0,0,128,128],"bubble":[260,1447,100,114,10,5,120,128],"starb":[362,1447,106,101,7,9,120,120],"stare":[470,1447,106,101,7,9,120,120],"w_library0":[578,1447,128,88,0,0,128,88],"w_library1":[708,1447,128,88,0,0,128,88],"w_library2":[838,1447,128,88,0,0,128,88],"w_library3":[968,1447,128,88,0,0,128,88],"w_grand0":[1098,1447,128,88,0,0,128,88],"w_grand1":[1228,1447,128,88,0,0,128,88],"w_grand2":[1358,1447,128,88,0,0,128,88],"w_grand3":[1488,1447,128,88,0,0,128,88],"w_museum0":[1618,1447,128,88,0,0,128,88],"w_museum1":[1748,1447,128,88,0,0,128,88],"w_museum2":[1878,1447,128,88,0,0,128,88],"w_museum3":[0,1577,128,88,0,0,128,88],"w_lab0":[130,1577,128,88,0,0,128,88],"w_lab1":[260,1577,128,88,0,0,128,88],"w_lab2":[390,1577,128,88,0,0,128,88],"w_lab3":[520,1577,128,88,0,0,128,88],"paw":[650,1577,60,60,2,1,64,64]},"soldier":{"f0":[0,0,159,293,49,36,248,342],"b0":[161,0,150,292,49,36,248,342],"s0":[313,0,151,292,58,35,248,342],"f1":[466,0,157,296,51,36,248,342],"b1":[625,0,150,295,52,36,248,342],"s1":[777,0,150,292,60,36,248,342],"f2":[929,0,156,297,52,38,248,342],"b2":[1087,0,150,295,53,38,248,342],"s2":[1239,0,150,291,61,39,248,342],"f3":[1391,0,157,296,51,36,248,342],"b3":[1550,0,150,295,52,36,248,342],"s3":[1702,0,150,292,60,36,248,342],"f4":[1854,0,159,293,49,36,248,342],"b4":[0,299,150,292,49,36,248,342],"s4":[152,299,151,292,58,35,248,342],"f5":[305,299,162,296,46,36,248,342],"b5":[469,299,150,295,46,36,248,342],"s5":[621,299,153,292,56,36,248,342],"f6":[776,299,162,297,46,38,248,342],"b6":[940,299,150,295,45,38,248,342],"s6":[1092,299,153,292,56,38,248,342],"f7":[1247,299,162,296,46,36,248,342],"b7":[1411,299,150,295,46,36,248,342],"s7":[1563,299,153,292,56,36,248,342],"i0":[1718,299,159,292,49,38,248,342],"j0":[1879,299,150,292,49,38,248,342],"i1":[0,598,159,293,49,37,248,342],"j1":[161,598,150,293,49,37,248,342],"i2":[313,598,159,292,49,38,248,342],"j2":[474,598,150,292,49,38,248,342],"i3":[626,598,159,292,49,39,248,342],"j3":[787,598,150,292,49,39,248,342],"cheer":[939,598,196,292,27,38,248,342],"ouch":[1137,598,163,292,45,38,248,342],"think":[1302,598,163,292,45,38,248,342]},"bard":{"f0":[0,0,159,288,49,41,248,342],"b0":[161,0,150,287,49,41,248,342],"s0":[313,0,151,282,58,45,248,342],"f1":[466,0,157,289,51,43,248,342],"b1":[625,0,150,291,52,40,248,342],"s1":[777,0,150,280,60,48,248,342],"f2":[929,0,156,289,52,46,248,342],"b2":[1087,0,150,292,53,41,248,342],"s2":[1239,0,150,280,61,50,248,342],"f3":[1391,0,157,289,51,43,248,342],"b3":[1550,0,150,291,52,40,248,342],"s3":[1702,0,150,280,60,48,248,342],"f4":[1854,0,159,288,49,41,248,342],"b4":[0,294,150,287,49,41,248,342],"s4":[152,294,151,282,58,45,248,342],"f5":[305,294,162,292,46,40,248,342],"b5":[469,294,150,288,46,43,248,342],"s5":[621,294,153,283,56,45,248,342],"f6":[776,294,162,294,46,41,248,342],"b6":[940,294,150,287,45,46,248,342],"s6":[1092,294,153,284,56,46,248,342],"f7":[1247,294,162,292,46,40,248,342],"b7":[1411,294,150,288,46,43,248,342],"s7":[1563,294,153,283,56,45,248,342],"i0":[1718,294,159,287,49,43,248,342],"j0":[1879,294,150,287,49,43,248,342],"i1":[0,590,159,287,49,43,248,342],"j1":[161,590,150,287,49,43,248,342],"i2":[313,590,159,287,49,43,248,342],"j2":[474,590,150,287,49,43,248,342],"i3":[626,590,159,287,49,44,248,342],"j3":[787,590,150,287,49,44,248,342],"cheer":[939,590,196,289,27,41,248,342],"ouch":[1137,590,163,289,45,41,248,342],"think":[1302,590,163,289,45,41,248,342]},"lab":{"f0":[0,0,159,263,49,66,248,342],"b0":[161,0,150,262,49,66,248,342],"s0":[313,0,151,266,58,61,248,342],"f1":[466,0,157,267,51,65,248,342],"b1":[625,0,150,266,52,65,248,342],"s1":[777,0,150,268,60,60,248,342],"f2":[929,0,156,269,52,66,248,342],"b2":[1087,0,150,267,53,66,248,342],"s2":[1239,0,150,268,61,62,248,342],"f3":[1391,0,157,267,51,65,248,342],"b3":[1550,0,150,266,52,65,248,342],"s3":[1702,0,150,268,60,60,248,342],"f4":[1854,0,159,263,49,66,248,342],"b4":[0,271,150,262,49,66,248,342],"s4":[152,271,151,266,58,61,248,342],"f5":[305,271,162,267,46,65,248,342],"b5":[469,271,150,266,46,65,248,342],"s5":[621,271,153,265,56,63,248,342],"f6":[776,271,162,270,46,65,248,342],"b6":[940,271,150,267,45,66,248,342],"s6":[1092,271,153,265,56,65,248,342],"f7":[1247,271,162,267,46,65,248,342],"b7":[1411,271,150,266,46,65,248,342],"s7":[1563,271,153,265,56,63,248,342],"i0":[1718,271,159,262,49,68,248,342],"j0":[1879,271,150,262,49,68,248,342],"i1":[0,543,159,263,49,67,248,342],"j1":[161,543,150,263,49,67,248,342],"i2":[313,543,159,262,49,68,248,342],"j2":[474,543,150,262,49,68,248,342],"i3":[626,543,159,262,49,69,248,342],"j3":[787,543,150,262,49,69,248,342],"cheer":[939,543,196,265,27,65,248,342],"ouch":[1137,543,163,265,45,65,248,342],"think":[1302,543,163,265,45,65,248,342]}},MAPS=[{"id":"museum","name":"The Museum","rows":["##################E##","#c....::1::2::3::...#","#.###.:::::::::::.#.#","#.#.#####...#####.#.#","#.#...#c......#...#.#","#.###.#.#####.#.###.#","#.....#...T...#.....#","#.###.###.#.###.###.#","#.#.....#.#.#.....#c#","#.#.###.#.#.#.###.#.#","#...#c.........c#...#","########:M:S:########","#####################"],"decor":[["statue",6,1],["statue",16,1],["plant",3,3],["globe",12,6]],"bots":[[[8,4],[13,4]],[[15,6],[19,6]]],"speed":1.7},{"id":"library","name":"The Library","rows":["####################E##","#c...#..::1::2::3::...#","#.##.#..:::::::::::.#.#","#..#.####.#####.###.#.#","##.#.#c...#...#...#...#","#..#.#.##.#.#.#.#.###.#","#.##...##...#...#.....#","#.####.####.###.####.##","#..c.#...T.......#...c#","###.###.#####.####.##.#","#c...................c#","##########:M:S:########","#######################"],"decor":[["globe",6,1],["lamp",7,1],["lamp",18,1],["plant",12,4],["desk",16,8]],"bots":[[[10,8],[15,8]],[[21,2],[21,6],[17,6]],[[1,5],[1,8],[2,8]]],"speed":2},{"id":"lab","name":"The Lab","rows":["##E####################","#...#..:1::B::2:..#..c#","#.#.#..:::::::::..#.#.#","#.#.###.#######.###.#.#","#.#.....#..T..#.......#","#.#####.#.###.#.#####.#","#...#c..#.....#..c#...#","###.#.#####.#####.#.###","#c..#.............#..c#","#.###.###.###.###.###.#","#.....................#","#########:M:S:#########","#######################"],"decor":[["bench",6,1],["bench",16,1]],"bots":[[[5,8],[12,8]],[[15,4],[21,4]],[[1,2],[1,6],[3,6]]],"speed":2.1},{"id":"grand","name":"The Grand Library","rows":["###########################","#..R..#....::R::....#..R..#","#.....#....:::::....#.....#","##.####.###:::::###.####.##","#.........#:::::#.........#","#.####.##.#:::::#.##.####.#","#.#....#....:::....#....#.#","#.#.##.#.##.:::.##.#.##.#.#","#...#R......:::......R#...#","###.##.####.:::.####.##.###","#........#..:::..#........#","#.###.##.##.:::.##.##.###.#","#.R.#.....#.:::.#.....#...#","###.##.##.........##.##.###","#..........:::::..........#","###########:M:S:###########","###########################"],"decor":[["lamp",10,1],["lamp",16,1],["globe",7,1],["globe",19,1],["statue",11,4],["statue",15,4],["plant",10,13],["plant",16,13],["plant",1,1],["plant",25,1],["desk",24,12]],"bots":[[[1,4],[9,4]],[[17,4],[25,4]],[[18,10],[25,10]],[[1,10],[8,10]],[[13,4],[13,9]]],"speed":2.1}]
+const $=id=>document.getElementById(id),TOUCH=matchMedia('(pointer:coarse)').matches,CALM=matchMedia('(prefers-reduced-motion:reduce)').matches
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+const ACT=TOUCH?'Tap Action':'Press Space'
+// ------------------------------------------------ the words
+const TOOLS={
+ historical:{name:'Historical Criticism',sound:'historicalSound',ask:'Who wrote this, when, and for whom?',def:'The literary tool of understanding writing in the <b>historical, cultural, and biographical context of the author</b>, as a means of “getting at” the intended meaning of their text.'},
+ genre:{name:'Genre Criticism',sound:'genreSound',ask:'What kind of writing is this?',def:'The literary tool of understanding writing in the context of the <b>literary genre and conventions</b> in which an author composed a text, as a means of “getting at” the intended meaning of their text.'},
+ source:{name:'Source Criticism',sound:'sourceSound',ask:'What older sources was this woven from?',def:'The literary tool of understanding writing in the context of the <b>original and independent sources</b> that went into the composite text as we see it today, as a means of “getting at” the intended meaning of the text.'}}
+// every room is about one text. <em 0>words</em> are the words that clue 0 (or source 0) explains, and they light up when it's found
+// a clue: [where it goes, the words, what it tells us, its picture / the Literal Bot's mistake / its verse, always used?, where the verse is]
+const WINGS=[
+ {tool:'historical',voice:'G1',sub:'Every text comes from a real time and place.',each:1,ask:'Is this clue biographical, historical, or cultural?',find:'Find 3 clues. Each one lights up part of the text!',hint:'Is it about the author, what was happening, or how people lived?',
+  cases:[['bio','BIOGRAPHICAL','about the author'],['hist','HISTORICAL','what was happening then'],['cult','CULTURAL','how people lived and thought']],
+  files:[
+   {ref:'Luke 15:1–2',by:'The Gospel of <em 0>Luke</em>, 15:1–2 (NIV)',text:['Now the <em 1>tax collectors and sinners</em> were all gathering around to hear Jesus. But the Pharisees and the teachers of the law muttered, “This man welcomes sinners and <em 2>eats with them</em>.”'],
+    q:'But why is <b>dinner</b> such a big deal? And what’s wrong with tax collectors?',short:'Why is dinner such a big deal?',
+    pick:['So what is this text really about?','Jesus welcomes people others looked down on.','Jesus wants a free dinner.','The Pharisees are upset they weren’t invited.'],
+    a:'Why? Right after this, he tells stories about a lost sheep, a lost coin, and a lost son. They’re all worth finding, because they all have <b>value</b>.',
+    clues:[[0,'The <u>author</u> of Luke wrote mostly for a Gentile <span class="nb">(non-Jewish)</span> Christian audience.','Some Jewish Christians wouldn’t eat with Gentiles (Galatians 2). So this story told Luke’s first readers that they had a place at the table, too.','quill'],[1,'In that <u>time period</u>, Rome had taken over the land, and tax collectors worked for the rulers.','Many of them also cheated people to get rich. Those are two big reasons they get grouped with “sinners.”','coins'],[2,'In that <u>cultural environment</u>, eating together meant “you belong.”','So this wasn’t just a meal. Eating with “sinners” sent a message about who belongs.','meal']]},
+   {ref:'Philippians 3:20',by:'<em 0>Paul’s</em> letter to the <em 1>Philippians</em>, 3:20 (NRSVue)',text:['But our <em 2>citizenship</em> is in heaven, and it is from there that we are <em 0>expecting a Savior</em>, the Lord Jesus Christ.'],
+    q:'But why does Paul bring up <b>citizenship</b>? And how can it be in heaven?',short:'Why does Paul bring up citizenship?',
+    pick:['So what is Paul really saying?','Christians belong to heaven first, even before Rome.','Everyone should move to Rome.','Paul wants to become a Roman citizen.'],
+    a:'Philippi belonged to Rome, even though it was far away. In the same way, Paul says, Christians belong to <b>heaven</b>.',
+    clues:[[0,'The <u>author</u>, Paul, wrote this letter while he was in prison.','So he’s “expecting a Savior” while he’s locked up.','chains'],[1,'In that <u>time period</u>, Philippi was a Roman colony, settled by retired soldiers.','So Paul’s readers lived in a city that thought of itself as Roman (Acts 16:21).','helmet'],[2,'In that <u>cultural environment</u>, being a Roman citizen was a great privilege.','So Paul uses a word that was a big deal in Philippi to talk about heaven.','laurel']]}]},
+ {tool:'genre',voice:'G2',sub:'The Bible is a whole library of books.',each:1,ask:'Is this book poetry, law, or a parable?',find:'Find the 3 books the Literal Bots got wrong!',hint:'Does it use images, give a command, or tell a story with a lesson?',
+  cases:[['poem','POETRY','uses images'],['law','LAW','gives a command'],['par','PARABLE','a story with a lesson']],
+  files:[{ref:'',q:'But is the Literal Bot right? And what does the author really mean?',short:'What does the author really mean?',
+   pick:['So why do the Literal Bots keep getting it wrong?','They read every genre the same way.','They read too fast.','They’re missing some pages.'],
+   a:'But every genre has its own rules. Know the <b>genre</b>, and you know how to read it.',
+   clues:[[0,'The LORD is my <em 0>shepherd</em>; I shall not want.','Poems use images, so this isn’t about a farm. It’s about how God cares for us.','GOD WORKS WITH SHEEP.',0,'Psalm 23:1'],[0,'The heavens are <em 0>telling</em> the glory of God…','Poems use images, so the sky isn’t really talking. It’s about how creation points to God.','THE SKY CAN TALK.',0,'Psalm 19:1'],[0,'The LORD is my <em 0>rock</em>…','Poems use images, so God isn’t made of stone. It’s about how strong and steady God is.','GOD IS MADE OF STONE.',0,'Psalm 18:2'],
+    [1,'<em 0>Honor</em> your father and your mother…','Laws give commands, so there’s no ending to wait for. It’s about how God’s people treat their parents.','GOOD STORY. HOW DOES IT END?',0,'Exodus 20:12'],[1,'<em 0>You shall not</em> steal.','Laws give commands, so this isn’t just a suggestion. It’s about how God’s people treat each other.','JUST A SUGGESTION.',0,'Exodus 20:15'],[1,'<em 0>Remember</em> the Sabbath day and keep it holy.','Laws give commands, so this doesn’t need to rhyme. It’s about setting a day apart for God.','NICE POEM. IT DOES NOT RHYME.',0,'Exodus 20:8'],
+    [2,'<em 0>In a certain city there was a judge</em> who neither feared God nor had respect for people.','Parables teach a lesson, so this isn’t really about a judge. It’s about praying and not giving up.','THIS JUDGE SHOULD BE FIRED.',0,'Luke 18:2'],[2,'<em 0>A sower went out</em> to sow.','Parables teach a lesson, so this isn’t about gardening. It’s about how people hear God’s word.','GARDENING TIPS.',0,'Mark 4:3'],[2,'<em 0>There was a man</em> who had two sons.','Parables teach a lesson, so this man won’t be in any records. It’s about how God welcomes us home.','SEARCHING RECORDS. MAN NOT FOUND.',0,'Luke 15:11']]}]},
+ {tool:'source',voice:'G3',sub:'Let’s take a closer look at the text.',each:2,ask:'Is this scrap from the Priestly source or the Yahwist source?',find:'Find 4 scraps, and sort them by source!',hint:'What does it call God?',
+  cases:[['one','PRIESTLY SOURCE (P)','calls him “God”'],['two','YAHWIST SOURCE (J)','calls him “the LORD”']],
+  files:[
+   {ref:'Genesis 1:27 and 2:7',tag:'Genesis 1–2',at:['Genesis 1:27','Genesis 2:7'],text:['So <em 0>God</em> created humans in his image…','…then <em 1>the LORD God</em> formed man from the dust of the ground…'],
+    q:'But why is the creation story here <b>twice</b>? And what’s different each time?',short:'Why are there two creation stories?',
+    pick:['Why do most scholars think there are two stories?','Editors put two older sources together.','Someone copied the story twice by mistake.','The author forgot he already told it.'],
+    a:'So we get two views of God. The Priestly source shows the ultimate Creator, and the Yahwist source zooms in on God’s special relationship with people.',
+    clues:[[0,'So <em 0>God</em> created humans in his image…','This source calls him “God.” He creates men and women together.','1:27',1],[0,'Then <em 0>God</em> said, “Let there be light,” and there was light.','This source calls him “God.” He creates just by speaking.','1:3'],[0,'So <em 0>God</em> blessed the seventh day…','This source calls him “God.” He blesses the Sabbath, and priests cared a lot about that.','2:3'],
+     [1,'…then <em 1>the LORD God</em> formed man from the dust of the ground…','This source calls him “the LORD God.” He works with his hands, like a potter.','2:7',1],[1,'And <em 1>the LORD God</em> planted a garden in Eden…','This source calls him “the LORD God.” He plants a garden, like a person would.','2:8'],[1,'They heard the sound of <em 1>the LORD God</em> walking in the garden…','This source calls him “the LORD God.” He goes for a walk, like a person would.','3:8']]},
+   {ref:'Genesis 6:19 and 7:2',tag:'Genesis 6–7',at:['Genesis 6:19','Genesis 7:2'],text:['…you shall bring <em 0>two of every kind</em> into the ark…','Take with you <em 1>seven pairs</em> of all clean animals…'],
+    q:'But why does Noah get his orders <b>twice</b>? And what’s different each time?',short:'Two of each animal, or seven pairs?',
+    pick:['Why do most scholars think the Flood story says both?','Editors wove two older sources together.','Noah changed his mind.','Someone counted the animals wrong.'],
+    a:'So why seven pairs? In the Yahwist source, Noah offers some of the clean animals to God after the Flood (8:20), so he needs extras!',
+    clues:[[0,'And <em 0>God</em> said to Noah, “…you shall bring <em 0>two of every kind</em> into the ark…”','This source calls him “God.” He wants two of every kind.','6:13, 19',1],
+     [1,'Then <em 1>the LORD</em> said to Noah, “…Take with you <em 1>seven pairs</em> of all clean animals…”','This source calls him “the LORD.” He wants seven pairs of the clean animals.','7:1–2',1],
+     [1,'…and <em 1>the LORD</em> shut him in.','This source calls him “the LORD.” He closes the door himself, like a person would.','7:16'],
+     [0,'But <em 0>God</em> remembered Noah…','This source calls him “God.” He keeps his promise to Noah.','8:1'],
+     [1,'And when <em 1>the LORD</em> smelled the pleasing odor…','This source calls him “the LORD.” He smells the offering, like a person would.','8:21'],
+     [0,'<em 0>God</em> said, “This is the sign of the covenant…”','This source calls him “God.” He makes a covenant, and priests cared a lot about that.','9:12']]}]},
+ {tool:null,voice:'G4',sub:'New texts. This time, you pick the tool!'}]
+// the last room: new texts, so the player has to use the tools instead of remembering answers
+// [tool, where it is, the text(s), what the reader asks, why that tool helps, a hint, skip it if the lab was about this]
+const READERS=[
+ ['historical','Genesis 1:7',['So God made <em 0>the dome</em> and separated the waters that were under the dome from <em 0>the waters that were above the dome</em>.'],'But how can there be water above the sky? And did people back then really think that?','Yes! In that cultural environment, many people pictured the sky as a dome. So the author used a picture his readers already knew.','What did people back then think the world looked like?'],
+ ['historical','1 Corinthians 1:11',['For it has been made clear to me by <em 0>Chloe’s people</em> that there are <em 0>quarrels</em> among you, my brothers and sisters.'],'Who’s Chloe? And what is everyone fighting about?','Paul is writing to a real church that’s splitting into groups. So his letter is about bringing them back together.','What was going on when Paul wrote this?'],
+ ['historical','Genesis 2:3',['So God blessed <em 0>the seventh day</em> and hallowed it…'],'But why did the seventh day matter so much to the author?','Many scholars think the Sabbath became more important in the time period of the Babylonian Exile. God’s people had lost their Temple, but they could still keep this day.','What was happening in the author’s time period?'],
+ ['genre','Psalm 98:8',['Let the floods <em 0>clap their hands</em>; let the hills <em 0>sing together</em> for joy.'],'Since when does water have hands?','Poems use images, so water doesn’t really clap. It’s about the whole world celebrating God.','What kind of writing is a psalm?'],
+ ['genre','Luke 10:30',['<em 0>A man</em> was going down from Jerusalem to Jericho and fell into the hands of robbers…'],'I looked for this man in a history book, but I can’t find him anywhere!','Parables teach a lesson, so this man won’t be in a history book. It’s about how to be a good neighbor.','What kind of story is Jesus telling?'],
+ ['genre','Genesis 1:5',['And there was evening and there was morning, <em 0>the first day</em>.'],'But the sun isn’t made until day four! This is a terrible science book.','Genesis 1 isn’t a science book, so it isn’t about how the sun was made. It’s about who made it.','Is this a science book, or another kind of writing?'],
+ ['source','Genesis 1:27 and 2:7',['So <em 0>God</em> created humans in his image…','…then <em 1>the LORD God</em> formed man from the dust of the ground…'],'But didn’t God already make people? And why does his name change?','Many scholars think these come from two different sources. So each source shows us God in its own way.','Could these come from two older texts?','Genesis 1:27 and 2:7'],
+ ['source','Genesis 6:19 and 7:2',['…you shall bring <em 0>two of every kind</em> into the ark…','Take with you <em 1>seven pairs</em> of all clean animals…'],'But which is it, two or seven pairs?','Many scholars think the Flood story was woven from two different sources. So the text keeps both numbers.','Could these come from two older texts?','Genesis 6:19 and 7:2'],
+ ['source','Genesis 37:28',['When some <em 0>Midianite</em> traders passed by, they drew Joseph up, lifting him out of the pit, and sold him to the <em 1>Ishmaelites</em>…'],'But I thought his brothers sold him! And why are there two groups of traders?','Many scholars think two sources were put together here. So each source has its own group of traders.','Could two older versions have been put together here?'],
+ ['source','Exodus 20:11 and Deuteronomy 5:15',['For <em 0>in six days</em> the LORD made heaven and earth…','Remember that you were <em 1>a slave in the land of Egypt</em>…'],'These both explain why we keep the Sabbath. But why are the reasons different?','Many scholars think these come from two different sources. So we get two reasons to rest: God rested, and God set his people free.','Could these come from two older texts?']]
+// the Mentor Scholar, when you ask him for help
+const ADVICE={
+ tool:()=>`The badge is somewhere in this room. If you’re lost, ${TOUCH?'tap Action':'press Space'} and trust your nose!`,
+ clues:()=>P.carry?WINGS[wing].hint:WINGS[wing].find,
+ edit:()=>'You’re the editor now! Put both sources into the <b>Bible</b>.',
+ exit:()=>'The door is open. On to the next room, detective!',
+ final:()=>'About the author’s world? <b>Historical Criticism</b>.<br>About the kind of writing? <b>Genre Criticism</b>.<br>About older texts put together? <b>Source Criticism</b>.'}
+const FOLK=['teen','grandma','kid','prof2','nun','kid2']
+const BOTTALK=['SHEPHERD = SHEEP WORKER','ROCK = HARD STONE','LAMB = BABY SHEEP','VINE = CLIMBING PLANT','SALT = SODIUM CHLORIDE','LION = LARGE CAT','LIGHT = PHOTONS','BREAD = BAKED DOUGH']
+const TOPS={museum:['#cfb482','#e3cfa2'],library:['#6f4026','#8d5836'],lab:['#a4c9cf','#cfe6e9'],grand:['#4c1d24','#6d2f36']}
+const FOOT={cat:14,r:20,case:20,bot:16,plant:16,globe:16,lamp:14,statue:18,desk:18,bench:18,mentor:20},SIZE={mentor:.68,r:.68,bot:.66,plant:.92,globe:.86,lamp:.86,statue:.82,desk:.86,bench:.86,case:1}
+// ------------------------------------------------ pictures
+const IMG={cat:new Image(),things:new Image()};for(const k of['soldier','bard','lab']){IMG[k]=new Image();IMG[k].onload=()=>IMG[k].ok=1;IMG[k].src='art/library/'+k+'.webp?v=2'}
+let artReady=0
+const ready=Promise.all(['cat','things'].map(k=>new Promise(r=>{IMG[k].onload=r;IMG[k].onerror=r;IMG[k].src='art/library/'+k+'.webp?v=7'}))).then(()=>{artReady=1})
+const find=n=>ATLAS.cat[n]?[wear,ATLAS[wear][n]]:['things',ATLAS.things[n]]
+function put(c,n,x,y,s,o={}){ // x,y = the middle of the feet
+ const [sheet,a]=find(n);if(!a)return
+ const f=o.foot??0;c.save();c.translate(x,y);if(o.flip)c.scale(-1,1);if(o.rot)c.rotate(o.rot);if(o.alpha!=null)c.globalAlpha=o.alpha
+ c.drawImage(IMG[sheet],a[0],a[1],a[2],a[3],(a[4]-a[6]/2)*s,(a[5]-a[7]+f)*s,a[2]*s,a[3]*s);c.restore()}
+function pic(n,cls){const [sheet,a]=find(n),c=document.createElement('canvas');c.width=a[2];c.height=a[3];if(cls)c.className=cls;const g=c.getContext('2d');const go=()=>g.drawImage(IMG[sheet],a[0],a[1],a[2],a[3],0,0,a[2],a[3]);artReady?go():ready.then(go);c.setAttribute('aria-hidden','true');return c}
+const badge=k=>`art/badge-${k}.webp`
+// every tool comes with an outfit, and the outfit is what lets him collect things in that room
+const OUTFIT={historical:['soldier','Roman soldier'],genre:['bard','Playwright'],source:['lab','Lab scientist']}
+let wear='cat';const dress=k=>{wear=k==='cat'||IMG[k].ok?k:'cat'}
+// ------------------------------------------------ sound
+const on=()=>!window.gameSound||window.gameSound.on
+const NAMED=['historicalSound','genreSound','sourceSound','wrongSound','purrrfectSound']
+const quiet=()=>{for(const n of NAMED)$(n).pause();window.catHush&&catHush()}
+function named(id){quiet();if(!on())return;const a=$(id);a.currentTime=0;a.volume=.8;a.play().catch(()=>{});window.gameSound&&gameSound.duck&&gameSound.duck(a.duration||2)}
+function cat(k,o){if(o&&o.now)for(const n of NAMED)$(n).pause();if(o&&o.now||!NAMED.some(n=>!$(n).paused))window.catSay&&catSay(k,o)}
+let ac
+function tone(seq,type='triangle',v=.16){if(!on())return;ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t0=ac.currentTime+.01
+ for(const [f,at,len,to] of seq){const o=ac.createOscillator(),g=ac.createGain(),t=t0+at;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len+.03)}}
+const fx={pick:()=>tone([[523,0,.12],[784,.09,.2]]),tool:()=>tone([[392,0,.16],[523,.12,.16],[659,.24,.16],[1046,.36,.5]]),no:()=>tone([[220,0,.16],[165,.13,.26]],'sawtooth',.07),bonk:()=>tone([[300,0,.4,70],[900,.02,.1,200]],'square',.09),sniff:()=>tone([[900,0,.07,1300],[900,.13,.07,1300]],'sine',.09),door:()=>tone([[330,0,.2],[440,.13,.2],[554,.26,.2],[659,.39,.5]])}
+// ------------------------------------------------ state
+const cv=$('view'),c=cv.getContext('2d')
+let S=80,D=1,VW=0,VH=0,topPad=1,botPad=.4,bg=null
+let labRef='',file=null,bible=null,seenFile={},mentor=null,wing=0,M,L,P,phase,clues,cases,readers,bots,deco,exit,toolAt,trail=null,cam={x:0,y:0},T=0,shake=0,floaters=[]
+let playing=false,modal=null,busy=false,score,tips={}
+const keys={},K={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'}
+const at=(x,y)=>(L[y]||'')[x]||'#'
+const blocked=(x,y)=>{const k=at(x,y);if(k==='E')return phase!=='exit';return '#123RMB'.includes(k)||deco.some(d=>d.x===x&&d.y===y)}
+const spot=(x,y)=>({x:x+.5,y:y+.72})
+function load(i){
+ wing=i;M=MAPS[i];L=M.rows;const W=WINGS[i];phase=W.tool?'tool':'final';clues=[];cases=[];readers=[];floaters=[];trail=null;exit=null;toolAt=null;bible=null;dress(['cat','soldier','bard','cat'][i])
+ deco=M.decor.map(([k,x,y])=>({k,x,y}));bots=M.bots.map((p,n)=>({p,i:0,dir:1,...spot(...p[0]),f:n*1.3,say:n*2.1+3,line:n}))
+ let start;const spots=[],rs=[]
+ L.forEach((r,y)=>[...r].forEach((k,x)=>{if(k==='S')start=spot(x,y);if(k==='T')toolAt={x,y};if(k==='M')mentor={x,y,met:false};if(k==='c')spots.push([x,y]);if(k==='B')bible={x,y,pop:0,in:[]};if(k==='E')exit={x,y};if(k==='R')rs.push([x,y]);if('123'.includes(k)){const q=W.cases[+k-1];cases[+k-1]={x,y,k:q[0],t:q[1],s:q[2],need:W.each,have:0,pop:0}}}))
+ if(W.tool){if(playing)seenFile[i]=seenFile[i]==null?0:(seenFile[i]+1)%W.files.length;file=W.files[seenFile[i]||0];if(i===2)labRef=file.ref;const ps=shuffle(spots),pickd=W.cases.flatMap((_,n)=>shuffle(file.clues.filter(q=>q[0]===n)).sort((a,b)=>(b[4]||0)-(a[4]||0)).slice(0,W.each));clues=shuffle(pickd).map((q,n)=>({c:q[0],t:q[1],why:q[2],x3:q[3],ref:q[5],art:'clue_'+(i===0?q[3]:M.id),x:ps[n][0],y:ps[n][1],state:'out',tries:0}))}
+ else{const qs=shuffle(['historical','genre','source'].flatMap(t=>shuffle(READERS.filter(q=>q[0]===t&&q[6]!==labRef)).slice(0,2))),who=shuffle(FOLK);readers=rs.map(([x,y],n)=>({x,y,who:who[n],q:qs[n],done:false,tries:0,wait:0}))}
+ P={x:start.x,y:start.y,dir:'f',flip:false,ph:0,mv:false,carry:null,path:null,goal:null,cheer:0,hit:0,safe:1.5,seen:T};shake=0
+ build();cam.x=P.x;cam.y=P.y;aim(1);hud()}
+// ------------------------------------------------ drawing the room once
+function size(){D=Math.min(2,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*D;cv.height=VH*D
+ const tall=VW<VH;S=Math.round(Math.max(46,Math.min(112,tall?Math.min(VW/7.4,VH/11):Math.min(VW/13,VH/(VH<560?6.3:9.2)))))
+ const g=$('goal').getBoundingClientRect();topPad=(TOUCH&&VH>560?Math.max(g.bottom,84)+104:g.bottom+14)/S+.42;botPad=TOUCH?(tall?200:20)/S:.5;if(L)build()}
+function build(){
+ const w=L[0].length,h=L.length,s=S*D;bg=document.createElement('canvas');bg.width=w*s;bg.height=h*s;const g=bg.getContext('2d'),th=M.id,[tc,tl]=TOPS[th],wall=(x,y)=>'#E'.includes(at(x,y)),A=n=>ATLAS.things[n]
+ const tile=(n,x,y,hh=1)=>{const a=A(n);g.drawImage(IMG.things,a[0]+.5,a[1]+.5,a[2]-1,a[3]-1,Math.floor(x*s),Math.floor(y*s),Math.ceil(s)+1,Math.ceil(hh*s)+1)}
+ const rug=(x,y)=>':123B'.includes(at(x,y))||(at(x,y)==='S'&&at(x-1,y)===':')||('RM'.includes(at(x,y))&&at(x-1,y)===':')
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!wall(x,y))tile((rug(x,y)?'c_':'f_')+th,x,y)
+ g.lineCap='round';const line=(x0,y0,x1,y1,col,lw)=>{g.strokeStyle=col;g.lineWidth=lw*s;g.beginPath();g.moveTo(x0*s,y0*s);g.lineTo(x1*s,y1*s);g.stroke()}
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(rug(x,y)){const e=[[!rug(x,y-1),x,y,x+1,y],[!rug(x,y+1),x,y+1,x+1,y+1],[!rug(x-1,y),x,y,x,y+1],[!rug(x+1,y),x+1,y,x+1,y+1]];for(const [q,...p] of e)if(q)line(...p,'#e8b84a',.075)}
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(wall(x,y))continue // soft shadows from the walls
+  if(wall(x,y-1)){const q=g.createLinearGradient(0,y*s,0,(y+.34)*s);q.addColorStop(0,'rgba(30,12,4,.42)');q.addColorStop(1,'rgba(30,12,4,0)');g.fillStyle=q;g.fillRect(x*s,y*s,s+1,.34*s)}
+  if(wall(x-1,y)){const q=g.createLinearGradient(x*s,0,(x+.2)*s,0);q.addColorStop(0,'rgba(30,12,4,.3)');q.addColorStop(1,'rgba(30,12,4,0)');g.fillStyle=q;g.fillRect(x*s,y*s,.2*s,s+1)}}
+ let last=0
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!wall(x,y))continue
+  g.fillStyle=tc;g.fillRect(Math.floor(x*s),Math.floor(y*s),Math.ceil(s)+1,Math.ceil(s)+1)
+  if(!wall(x,y+1)&&y+1<h){let v=(x*7+y*13+(x*y)%5)%4;if(v>1&&last>1)v-=2;last=v;tile('w_'+th+v,x,y+.3125,.6875)}}
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!wall(x,y))continue;const open=!wall(x,y+1)&&y+1<h,b=open?y+.3125:y+1,o='#3a2115',lw=.045
+  const l=!wall(x-1,y)&&x>0,r=!wall(x+1,y)&&x<w-1,u=!wall(x,y-1)&&y>0,dn=.085
+  if(u)line(x+(l?dn:0),y+dn,x+1-(r?dn:0),y+dn,tl,.05);if(l)line(x+dn,y+(u?dn:0),x+dn,b-(open?dn:0),tl,.05);if(r)line(x+1-dn,y+(u?dn:0),x+1-dn,b-(open?dn:0),tl,.05);if(open)line(x+(l?dn:0),b-dn,x+1-(r?dn:0),b-dn,tl,.05)
+  if(u)line(x,y,x+1,y,o,lw);if(open){line(x,b,x+1,b,o,lw);line(x,y+1,x+1,y+1,o,lw)}
+  if(l)line(x,y,x,y+1,o,lw);if(r)line(x+1,y,x+1,y+1,o,lw)}}
+// ------------------------------------------------ finding the way
+function route(goal){ // the shortest way from the cat to the first square that passes the test
+ const k=(x,y)=>x+y*99,s=[Math.floor(P.x),Math.floor(P.y)],from=new Map([[k(...s),null]]),q=[s];let end=null
+ while(q.length){const [x,y]=q.shift();if(goal(x,y)){end=[x,y];break}for(const [a,b] of[[0,1],[1,0],[-1,0],[0,-1]]){const n=[x+a,y+b];if(!from.has(k(...n))&&!blocked(...n)&&at(...n)!=='#'){from.set(k(...n),[x,y]);q.push(n)}}}
+ if(!end)return null;const p=[];for(let n=end;n;n=from.get(k(...n)))p.unshift(n);return p}
+const beside=o=>(x,y)=>Math.abs(x-o.x)+Math.abs(y-o.y)===1&&y>=o.y
+function nextGoal(){
+ if(phase==='tool')return(x,y)=>x===toolAt.x&&y===toolAt.y
+ if(phase==='clues'){if(P.carry)return beside(cases[1]);const out=clues.filter(q=>q.state==='out');return(x,y)=>out.some(q=>q.x===x&&q.y===y)}
+ if(phase==='edit')return P.carry?beside(bible):(x,y)=>cases.some(q=>!q.gone&&beside(q)(x,y))
+ if(phase==='exit')return(x,y)=>x===exit.x&&y===exit.y
+ const left=readers.filter(r=>!r.done);return(x,y)=>left.some(r=>beside(r)(x,y))}
+function sniff(){if(trail&&T-trail.t<1.2)return;const p=route(nextGoal());if(!p||p.length<2)return;trail={t:T,p};fx.sniff();if(!tips.nose||Math.random()<.35){tips.nose=1;cat('H2')}}
+// ------------------------------------------------ what you can do
+function near(){
+ if(phase==='clues'&&P.carry){let b=null,bd=1.25;for(const q of cases){if(q.have>=q.need)continue;const d=Math.hypot(q.x+.5-P.x,q.y+1.35-P.y);if(d<bd){bd=d;b=q}}return b}
+ return null}
+const byBible=()=>bible&&phase==='edit'&&P.carry&&Math.hypot(bible.x+.5-P.x,bible.y+1.35-P.y)<1.25
+const byScroll=()=>phase==='edit'&&!P.carry?cases.find(q=>!q.gone&&Math.hypot(q.x+.5-P.x,q.y+1.35-P.y)<1.25):null
+const byMentor=()=>mentor&&Math.hypot(mentor.x+.5-P.x,mentor.y+.72-P.y)<1.3
+function act(){
+ if(!playing||modal||busy||P.hit>0)return
+ const q=near();if(q)return place(q)
+ if(byScroll())return takeScroll(byScroll())
+ if(byBible())return addSource()
+ if(byMentor())return talk([ADVICE[phase]()],'Thanks!')
+ sniff()}
+// the text, big. lit = which words glow, fresh = the ones that just lit up, src = gold and pink for the two sources
+const mark=(h,o={})=>h.replace(/<em (\d)>/g,(_,n)=>`<em class="${o.src?'s'+n+' ':''}${o.lit&&o.lit.includes(+n)?'lit':o.hide?'':'dim'}${o.fresh===+n?' fresh':''}">`)
+const textBox=(texts,refs,o={})=>`<div class="text n${texts.length}">${texts.map((t,i)=>`<blockquote><p>${mark(t,o)}</p><cite>${mark(refs[i]||'',o)}</cite></blockquote>`).join('')}</div>`
+const plain=h=>h.replace(/<[^>]+>/g,'')
+const found=()=>clues.filter(k=>k.state==='in').map(k=>k.c)
+function theText(o={}){ // this room's text
+ if(wing===1){const k=clues.find(k=>k.c===0);return textBox([k.t],[k.ref],{lit:k.state==='in'?[0]:[]})}
+ if(wing===2)return textBox(file.text,file.at,phase==='tool'?{hide:1}:{lit:[0,1],src:1})
+ return textBox(file.text,[file.by],{lit:found(),...o})}
+function textCard(){ // the puzzle: read it first
+ const el=card('case',`<small class="kick">Read the text</small>${theText()}<div class="ask"><div class="say">${wing===1?`<small>Literal Bot</small><span class="bot">${clues.find(k=>k.c===0).x3}</span>`:file.q}</div></div>${wing===1?`<p class="q">${file.q}</p>`:''}`,phase==='tool'?'Find the right tool':'Back to the case');el.querySelector('.ask').prepend(pic(wing===1?'bot0':'mentor','who'))}
+function talk(pages,last,done){P.path=null;let i=0;const show=()=>{const el=card('reader mentor',`<div class="say"><small>Mentor Scholar</small>${pages[i]}</div>`,i<pages.length-1?'Next':last,()=>{if(++i<pages.length)show();else done&&done()});el.prepend(pic(last==='Case closed!'?'mentor_ok':'mentor','who'))};show()}
+const W3=c=>({poem:'Genre: poetry',law:'Genre: law',par:'Genre: parable'})[WINGS[wing].cases[c][0]]
+function place(q){
+ const k=P.carry;k.tries++
+ if(cases.indexOf(q)===k.c){q.have++;q.pop=1;k.state='in';P.carry=null;P.cheer=.9;if(k.tries===1)score.first++;window.bloop&&bloop();burst(q.x+.5,q.y+.3)
+  q.find=k;const left=clues.filter(z=>z.state!=='in').length;cat('yes',{after:180});busy=true
+  if(bible){toast('Yes! '+k.why,'',4800);if(left)busy=false;else setTimeout(()=>{busy=false;phase='edit';hud();talk(['You rebuilt two sources! But how did they end up in one Bible? You’re the <b>editor</b> now. Put them together!'],'I’m on it!')},3400)}
+  else setTimeout(()=>{busy=false;const el=card('case lit',`<small class="kick">${wing===1?W3(k.c):['Biographical','Historical','Cultural'][k.c]+' context'}</small>${wing===1?textBox([k.t],[k.ref],{lit:[0],fresh:0}):theText({fresh:k.c})}<p class="why">${wing===1?'':`<b>${k.t}</b> `}${k.why}</p>`,left?(wing===1?'Next book':'Next clue'):'Crack the case!',()=>{left||solved()})},650)}
+ else{P.carry=null;k.state='out';k.back=1;P.cheer=0;fx.no();named('wrongSound');burst(P.x,P.y-1.4,8);toast(`Not that one! ${WINGS[wing].hint} Go get it again!`,'no',5600)}
+ hud()}
+function openDoor(){phase='exit';busy=true;hud();setTimeout(()=>{fx.door();burst(exit.x+.5,exit.y+.9,26);wing===2||cat('B10',{now:1});busy=false;hud();toast('The Mentor Scholar unlocked the door!','',3200)},500)}
+// all the clues are in: now the player says what the text means
+function solved(){
+ const W=WINGS[wing],inOrder=[...clues].sort((a,b)=>a.c-b.c),[ask,right,...wrong]=file.pick
+ window.bloop&&bloop('level');wing===2?named('purrrfectSound'):cat('B9',{after:200,now:1})
+ let page
+ if(wing===2){const vs=t=>t.x3.split(':').map(z=>parseInt(z));page=`<div class="key"><span class="s0">Priestly source (P)</span><span class="s1">Yahwist source (J)</span></div><div class="pages">${[...clues].sort((a,b)=>vs(a)[0]-vs(b)[0]||vs(a)[1]-vs(b)[1]).map(k=>`<p class="s${k.c}"><sup>${k.x3}</sup><span>${mark(k.t,{lit:[0,1],src:1})}</span></p>`).join('')}</div>`}
+ else page=wing===1?`<div class="kinds">${inOrder.map(k=>`<div><small>${W.cases[k.c][1]}</small><p>${mark(k.t,{lit:[0]})}</p></div>`).join('')}</div>`:theText()
+ const el=card('sum'+(wing===2?' src':''),`<h2>Crack the case!</h2>${page}<p class="q">${ask}</p><div class="opts">${shuffle([right,...wrong]).map((t,n)=>`<button data-n="${n+1}">${t}</button>`).join('')}</div><p class="msg" role="status"></p>`);let tries=0
+ el.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
+  if(b.disabled||Date.now()-modal.t<350)return;tries++
+  if(b.textContent!==right){b.disabled=true;fx.no();named('wrongSound');el.querySelector('.msg').textContent=wing===2?'Not that one! Look at the two colors.':wing===1?'Not that one! Look at the three kinds of writing.':'Not that one! Look at the words that light up.';return}
+  if(tries===1)score.first++;window.bloop&&bloop();cat('yes',{after:150,now:1});el.querySelector('h2').textContent='Case solved!';el.querySelector('.msg').remove()
+  el.querySelector('.opts').outerHTML=`<p class="ans"><b>${right}</b> ${file.a}</p>`;const g=document.createElement('button');g.className='go';g.textContent='Open the door';g.onclick=close;el.append(g);modal.t=Date.now();modal.done=openDoor})}
+function takeTool(){phase='clues';score.tools.push(WINGS[wing].tool);P.path=null;fx.tool();const W=WINGS[wing],k=W.tool,t=TOOLS[k],o=OUTFIT[k];named(t.sound);dress(o[0]);P.cheer=1.2;burst(P.x,P.y-.7,34)
+ const el=card('tool',`<div class="got"><img src="${badge(k)}" alt="${t.name} badge" width="560" height="456"></div><h2>${t.name}</h2><p class="q">It asks: ${t.ask}</p><p>${t.def}</p><p class="wear"><b>New outfit:</b> ${o[1]}!</p>`,'Try it out!',()=>{hud();const i=document.querySelector(`#tray [data-k=${k}]`);i&&(i.classList.remove('pop'),i.offsetWidth,i.classList.add('pop'));toast(W.find,'tip',5200)})
+ el.querySelector('.got').append(pic('cheer','who'));hud()}
+// he can't collect anything until he has the tool, and the outfit that comes with it
+let lockT=-9;function locked(){if(T-lockT<4)return;lockT=T;fx.no();const k=WINGS[wing].tool;toast(`Locked! Find the ${TOOLS[k].name} badge first.`,'tip',3000)}
+function takeScroll(q){q.gone=1;q.pop=1;P.carry={roll:cases.indexOf(q),art:'roll_'+q.k,t:q.t,c:-1};P.path=null;P.cheer=.45;fx.pick();cat('grab',{p:.5});hud()}
+function addSource(){const n=P.carry.roll;P.carry=null;bible.in.push(n);bible.pop=1;P.cheer=.9;window.bloop&&bloop();burst(bible.x+.5,bible.y+.2,22);hud()
+ if(bible.in.length<2){toast('It’s in! Now bring the other one.','',3200);cat('yes',{after:180})}else{busy=true;setTimeout(()=>{busy=false;solved()},1300)}}
+function takeClue(k){P.carry=k;k.state='held';P.cheer=.45;P.path=null;fx.pick();cat('grab',{p:.55});hud();if(!tips.carry){tips.carry=1;toast(`Take it where it belongs, then ${TOUCH?'tap Action':'press Space'}.`,'tip',3600)}}
+function ask(r){
+ P.path=null;const [t,ref,text,q,why,hint]=r.q,refs=text.length>1?ref.split(' and ').map((z,i,a)=>/[A-Z]/.test(z)?z:a[0].split(' ')[0]+' '+z):[ref],src=t==='source'
+ const el=card('reader',`${textBox(text,refs,{hide:1})}<div class="say">${q}</div><div class="pick"><p>Which tool helps this reader?</p><div class="badges">${['historical','genre','source'].map((k,n)=>`<button data-k="${k}" data-n="${n+1}" aria-label="${TOOLS[k].name}"><img src="${badge(k)}" alt="${TOOLS[k].name}" width="560" height="456"></button>`).join('')}</div></div>`)
+ el.insertBefore(pic('r_'+r.who,'who'),el.querySelector('.say'));const msg=el.querySelector('.pick p')
+ if(!tips.reader){tips.reader=1}
+ el.querySelectorAll('.badges button').forEach(b=>b.onclick=()=>{
+  if(b.disabled||Date.now()-modal.t<350)return;r.tries++
+  if(b.dataset.k!==t){el.querySelectorAll('.badges button').forEach(z=>z.disabled=true);b.classList.add('shake');fx.no();named('wrongSound');msg.className='no';msg.textContent='Hmm, not that one. '+hint;const g=document.createElement('button');g.className='go';g.textContent='Think it over';g.onclick=close;el.append(g);el.classList.add('miss');modal.t=Date.now();modal.done=()=>toast('Think about it, then come back to this reader.','tip',3200);return}
+  r.done=true;dress(OUTFIT[t][0]);if(r.tries===1)score.first++;const left=readers.filter(z=>!z.done).length;window.bloop&&bloop(left?undefined:'level');cat('yes',{after:200,now:1});hud()
+  el.className='card case';el.innerHTML=`<h2>${TOOLS[t].name}!</h2>${textBox(text,refs,{lit:[0,1],src,fresh:0})}<div class="solved"><img src="${badge(t)}" alt="" width="560" height="456"><p>${why}</p></div><button class="go">${left?'Next reader':'All done!'}</button>`
+  modal.t=Date.now();modal.done=()=>{r.wait=0;P.cheer=1;if(!left)setTimeout(()=>talk(['You used all three tools on brand-new texts. You are a <b>true</b> Biblical Catective!'],'Case closed!',win),700)};el.querySelector('.go').onclick=close})}
+// ------------------------------------------------ cards and messages
+function card(cls,html,btn,done){quietPad();$('toast').classList.remove('on');const el=$('card');el.className='card '+cls;el.innerHTML=html+(btn?`<button class="go">${btn}</button>`:'');$('modal').classList.add('on');document.body.classList.add('modal');for(const k in keys)keys[k]=0;modal={t:Date.now(),done,btn};const b=el.querySelector('.go');if(b)b.onclick=close;$('modal').scrollTop=0;return el}
+function close(){if(!modal||Date.now()-modal.t<350)return;const d=modal.done;modal=null;$('modal').classList.remove('on');document.body.classList.remove('modal');P&&(P.seen=T);d&&d()}
+function quietPad(){for(const k in keys)keys[k]=0;pointer=null}
+let toastT;function toast(t,cls='',ms=2900){const e=$('toast');e.textContent=t;e.className='hud on '+cls;clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),ms)}
+function hud(){
+ const W=WINGS[wing],n=clues.filter(k=>k.state==='in').length,h=readers.filter(r=>r.done).length
+ $('goal').classList.toggle('open',!!W.tool);const tr=wing===1?clues.find(k=>k.c===0).ref:file.tag||file.ref;$('gname').textContent=phase==='final'?M.name.toUpperCase():tr.toUpperCase()+(phase==='clues'?` · ${n} OF ${clues.length}`:phase==='edit'?` · ${bible.in.length} OF 2`:'');$('gtext').textContent=phase==='tool'?`Find the ${TOOLS[W.tool].name} badge`:phase==='clues'?file.short:phase==='edit'?'Put both sources into the Bible':phase==='exit'?'The door is open! Go through it':`Help the puzzled readers (${h} of ${readers.length})`
+ for(const i of document.querySelectorAll('#tray img'))i.classList.toggle('got',score.tools.includes(i.dataset.k))
+ const k=P.carry;$('carry').classList.toggle('hide',!k);document.body.classList.toggle('carry',!!k);if(k){$('ctext').innerHTML=wing===1?'“'+plain(k.t)+'”':k.t.replace(/<\/?em[^>]*>/g,'');$('cask').innerHTML=k.roll!=null?'Bring it to the Bible':wing===1?`<span class="bot">Literal Bot: ${k.x3}</span> ${W.ask}`:W.ask}}
+function burst(x,y,n=14){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=1+Math.random()*2.6;floaters.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.6,t:0,l:.7+Math.random()*.5,r:Math.random()*6,c:['#ffcf4a','#fff','#ff9a1f','#7fd88a','#7ab8ff'][i%5]})}}
+function fade(title,sub,mid,hold){busy=true;document.body.classList.add('fading');$('fade').innerHTML=title?`<h2>${title}</h2><p>${sub}</p>`:'';$('fade').classList.add('on');setTimeout(()=>{mid();setTimeout(()=>{$('fade').classList.remove('on');document.body.classList.remove('fading');busy=false},hold)},380)}
+function goWing(i){quiet();$('toast').classList.remove('on');fade(MAPS[i].name,WINGS[i].sub,()=>{load(i);cat(WINGS[i].voice,{after:200,now:1})},CALM?900:2000);clearTimeout(hello);hello=setTimeout(()=>{if(modal||wing!==i||!playing)return;if(i===3)return talk(['You have all three tools! But these readers are still puzzled. Read each <b>text</b>, then pick the tool that helps.'],'I’m ready!');textCard();modal.done=()=>{if(i===0&&!tips.sniff){tips.sniff=1;toast(`Lost? ${ACT} to sniff out the trail.`,'tip',5200)}}},CALM?1700:3150)}
+let hello
+// a bump makes him dizzy for a moment, then he can slip past the bots for a few seconds
+function bonk(b){P.hit=1;P.path=null;P.goal=null;score.bonks++;shake=CALM?0:.35;fx.bonk();cat(Math.random()<.7?'D5':'G8',{now:1});burst(P.x,P.y-1,10);toast(score.bonks===1?'Bonk! You’re dizzy. Slip past the bot while you’re blinking!':'Bonk!','no',score.bonks===1?3600:1500)}
+// ------------------------------------------------ moving
+const free=(x,y)=>{for(const a of[-.26,.26])for(const b of[-.26,.03])if(blocked(Math.floor(x+a),Math.floor(y+b)))return false;return true}
+function step(dx,dy,d){
+ let m=false;const tryx=P.x+dx*d,tryy=P.y+dy*d
+ if(dx){if(free(tryx,P.y)){P.x=tryx;m=true}else if(!dy)for(const s of[-1,1])if(free(tryx,P.y+s*.36)&&free(P.x,P.y+s*d)){P.y+=s*Math.min(d,.05);m=true;break}}
+ if(dy){if(free(P.x,tryy)){P.y=tryy;m=true}else if(!dx)for(const s of[-1,1])if(free(P.x+s*.36,tryy)&&free(P.x+s*d,P.y)){P.x+=s*Math.min(d,.05);m=true;break}}
+ return m}
+function move(dt){
+ let dx=(keys.r?1:0)-(keys.l?1:0),dy=(keys.d?1:0)-(keys.u?1:0);const sp=4.1*dt;let went=false
+ if(dx||dy){P.path=null;P.goal=null;const n=Math.hypot(dx,dy);dx/=n;dy/=n;went=step(dx,dy,sp)}
+ else if(P.path&&P.path.length){const q=spot(...P.path[0]),ax=q.x-P.x,ay=q.y-P.y,n=Math.hypot(ax,ay);if(n<=sp){P.x=q.x;P.y=q.y;P.path.shift();if(!P.path.length&&P.goal){const g=P.goal;P.goal=null;if(phase==='edit'||g===mentor){if(byMentor()||byBible()||byScroll())act()}else if(near()===g)place(g)}}else{P.x+=ax/n*sp;P.y+=ay/n*sp}dx=ax/n||0;dy=ay/n||0;went=n>.001}
+ P.mv=went;if(went)P.seen=T
+ if(dx||dy){if(Math.abs(dx)>Math.abs(dy)*1.05){P.dir='s';P.flip=dx<0}else P.dir=dy<0?'b':'f'}
+ if(went)P.ph+=dt*1.55;else P.ph=0}
+let pointer=null
+function aimAt(e){
+ if(!playing||modal||busy||P.hit>0)return
+ const x=(e.clientX-VW/2)/S+cam.x,y=(e.clientY-VH/2)/S+cam.y,cx=Math.floor(x),cy=Math.floor(y)
+ if(phase==='clues'&&P.carry){const q=cases.find(q=>q.have<q.need&&Math.abs(x-q.x-.5)<.85&&y>q.y-1.3&&y<q.y+1.05);if(q){if(near()===q){P.path=null;return place(q)}P.path=route((a,b)=>a===q.x&&b===q.y+1);P.goal=q;return}}
+ if(phase==='edit'&&!P.carry){const q=cases.find(q=>!q.gone&&Math.abs(x-q.x-.5)<.85&&y>q.y-1.3&&y<q.y+1.05);if(q){if(byScroll()===q)return act();P.path=route((a,b)=>a===q.x&&b===q.y+1);P.goal=q;return}}
+ if(phase==='edit'&&P.carry&&Math.abs(x-bible.x-.5)<.85&&y>bible.y-1.3&&y<bible.y+1.05){if(byBible())return act();P.path=route((a,b)=>a===bible.x&&b===bible.y+1);P.goal=bible;return}
+ if(Math.abs(x-mentor.x-.5)<.6&&y>mentor.y-.9&&y<mentor.y+1){if(byMentor()&&!near())return act();P.path=route((a,b)=>Math.abs(a-mentor.x)+Math.abs(b-mentor.y)===1);P.goal=mentor;return}
+ const r=readers.find(r=>!r.done&&Math.abs(x-r.x-.5)<.6&&y>r.y-.9&&y<r.y+1);if(r){r.wait=0;P.path=route(beside(r));return}
+ if(!blocked(cx,cy)&&at(cx,cy)!=='#'){P.goal=null;P.path=route((a,b)=>a===cx&&b===cy);if(P.path&&P.path.length>1)P.path.shift()}}
+cv.addEventListener('pointerdown',e=>{pointer={x:e.clientX,y:e.clientY,t:0};aimAt(e)})
+cv.addEventListener('pointermove',e=>{if(!pointer||e.timeStamp-pointer.t<140||Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)<S*.4)return;pointer={x:e.clientX,y:e.clientY,t:e.timeStamp};aimAt(e)})
+for(const n of['pointerup','pointercancel','pointerleave'])cv.addEventListener(n,()=>pointer=null)
+addEventListener('keydown',e=>{
+ const k=K[e.code]||K[e.key];if(k||e.code==='Space'||e.key===' ')e.preventDefault()
+ if(modal){if(e.repeat)return;if(/^[123]$/.test(e.key)){const b=$('card').querySelector(`[data-n="${e.key}"]`);if(b)b.click()}else if((e.key==='Enter'||e.key===' ')&&$('card').querySelector('.go')&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#card a,#card .badges'))){e.preventDefault();const g=$('card').querySelector('.go');g.click()}return}
+ if(k){keys[k]=1;return}
+ if((e.key===' '||e.key==='Enter'||e.code==='KeyE')&&!e.repeat)act()})
+addEventListener('keyup',e=>{const k=K[e.code]||K[e.key];if(k)keys[k]=0})
+addEventListener('blur',()=>{for(const k in keys)keys[k]=0})
+function update(dt){
+ T+=dt;for(const f of floaters){f.t+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=6*dt}floaters=floaters.filter(f=>f.t<f.l);for(const q of cases)q.pop=Math.max(0,q.pop-dt*1.6);shake=Math.max(0,shake-dt)
+ if(modal||busy||!playing)return
+ for(const b of bots){const [tx,ty]=b.p[b.i+b.dir]||b.p[b.i],q=spot(tx,ty),ax=q.x-b.x,ay=q.y-b.y,n=Math.hypot(ax,ay),d=M.speed*dt;b.f+=dt*6;if(n<=d){b.x=q.x;b.y=q.y;b.i+=b.dir;if(!b.p[b.i+b.dir])b.dir*=-1}else{b.x+=ax/n*d;b.y+=ay/n*d}
+  b.say-=dt;if(b.say<-3.2){b.say=3+Math.random()*3;b.line=Math.random()*BOTTALK.length|0}}
+ score.time+=dt;if(P.hit>0){P.hit=Math.max(0,P.hit-dt*1.1);if(!P.hit)P.safe=3.2;return}
+ P.safe=Math.max(0,P.safe-dt);P.cheer=Math.max(0,P.cheer-dt);move(dt)
+ for(const b of bots){const dx=Math.abs(b.x-P.x),dy=Math.abs(b.y-P.y);if(!tips.bot&&dx<4&&dy<3){tips.bot=1;toast('Watch out for Literal Bots! They take every word at face value.','tip',4600);cat('G8')}if(!P.safe&&dx<.58&&dy<.46)return bonk(b)}
+ const cx=Math.floor(P.x),cy=Math.floor(P.y)
+ if(phase==='tool'&&Math.hypot(toolAt.x+.5-P.x,toolAt.y+.6-P.y)<.6)return takeTool()
+ if((phase==='clues'||phase==='tool')&&!P.carry){const k=clues.find(k=>k.state==='out'&&Math.hypot(k.x+.5-P.x,k.y+.65-P.y)<.6);if(k){if(phase==='clues')return takeClue(k);locked()}}
+ if(phase==='exit'&&!busy&&cx===exit.x&&cy===exit.y)return goWing(wing+1)
+ for(const r of readers){const d=Math.hypot(r.x+.5-P.x,r.y+.72-P.y);if(r.wait&&d>1.7)r.wait=0;if(!r.done&&!r.wait&&d<1.2){r.wait=1;return ask(r)}}}
+// ------------------------------------------------ drawing
+function aim(k){const w=L[0].length,h=L.length,vw=VW/S,vh=VH/S;let x=P.x,y=P.y-.5+(botPad-topPad)*.35;x=w<vw?w/2:Math.max(vw/2-.15,Math.min(w-vw/2+.15,x));const lo=vh/2-topPad,hi=h-vh/2+botPad;y=lo>hi?(lo+hi)/2:Math.max(lo,Math.min(hi,y));cam.x+=(x-cam.x)*k;cam.y+=(y-cam.y)*k}
+function pill(x,y,t,o={}){c.font=`800 ${o.fs||S*.19}px Baloo,sans-serif`;const w=Math.max(c.measureText(t).width,o.t2?(c.font=`600 ${S*.15}px Baloo,sans-serif`,c.measureText(o.t2).width):0)+S*.26,h=(o.t2?.5:.3)*S;c.beginPath();c.roundRect(x-w/2,y-h,w,h,S*.1);c.fillStyle=o.bg||'#fff8e6';c.fill();c.lineWidth=S*.035;c.strokeStyle='#3a2115';c.stroke();c.fillStyle=o.fg||'#3a2115';c.textAlign='center';c.textBaseline='middle';c.font=`800 ${o.fs||S*.19}px Baloo,sans-serif`;c.fillText(t,x,y-h+S*(o.t2?.165:.165));if(o.t2){c.font=`600 ${S*.15}px Baloo,sans-serif`;c.fillText(o.t2,x,y-S*.135)}}
+const lock=(x,y)=>{const z=S/80;c.save();c.translate(x,y);c.scale(z,z);c.strokeStyle='#3a2115';c.lineWidth=9;c.beginPath();c.arc(0,-6,8,Math.PI,0);c.stroke();c.strokeStyle='#b9c4cf';c.lineWidth=4;c.stroke();c.fillStyle='#ffcf4a';c.strokeStyle='#3a2115';c.lineWidth=3;c.beginPath();c.roundRect(-13,-6,26,20,4);c.fill();c.stroke();c.fillStyle='#3a2115';c.beginPath();c.arc(0,3,3.4,0,7);c.fill();c.restore()}
+function draw(){
+ const sh=shake?Math.sin(T*90)*shake*S*.22:0
+ c.setTransform(D,0,0,D,0,0);c.fillStyle='#1d120c';c.fillRect(0,0,VW,VH);c.translate(Math.round((VW/2-cam.x*S+sh)*D)/D,Math.round((VH/2-cam.y*S)*D)/D)
+ const w=L[0].length,h=L.length;c.drawImage(bg,0,0,w*S,h*S);const u=S/128,E=[],add=(y,f)=>E.push([y,f])
+ if(exit){const o=phase==='exit'&&!busy;put(c,o?'door_open':'door',(exit.x+.5)*S,(exit.y+1)*S,u*.9);if(o){const g=c.createRadialGradient((exit.x+.5)*S,(exit.y+1)*S,0,(exit.x+.5)*S,(exit.y+1)*S,S*1.7);g.addColorStop(0,`rgba(255,220,110,${.5+.15*Math.sin(T*4)})`);g.addColorStop(1,'rgba(255,220,110,0)');c.fillStyle=g;c.fillRect((exit.x-1.4)*S,exit.y*S+S*.9,S*3.8,S*2)}}
+ if(trail){const a=T-trail.t;if(a>5.2)trail=null;else trail.p.forEach(([x,y],i)=>{const k=a*9-i;if(i<1||k<0)return;const n=trail.p[i+1]||trail.p[i],m=trail.p[i-1],r=Math.atan2(n[1]-m[1],n[0]-m[0])+Math.PI/2,s=i%2?.11:-.11;c.save();c.translate((x+.5+Math.cos(r)*s)*S,(y+.62+Math.sin(r)*s)*S);c.rotate(r);c.globalAlpha=Math.min(1,k)*Math.min(1,(5.2-a)*1.4);c.shadowColor='#7a3a00';c.shadowBlur=6;const q=ATLAS.things.paw;c.drawImage(IMG.things,q[0],q[1],q[2],q[3],-S*.17,-S*.17,S*.34,S*.34);c.restore()})}
+ const glow=(x,y,r,a)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(255,226,120,${a})`);g.addColorStop(1,'rgba(255,226,120,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}
+ if(phase==='tool'){const x=(toolAt.x+.5)*S,y=(toolAt.y+.55)*S;add(toolAt.y+.7,()=>{glow(x,y-S*.2,S*1.25,.75);c.save();c.translate(x,y-S*.2+Math.sin(T*2.6)*S*.07);c.scale(Math.cos(T*1.7)*.12+.95,1);const i=BADGE[WINGS[wing].tool];i.complete&&c.drawImage(i,-S*.62,-S*.5,S*1.24,S*1.01);c.restore()})}
+ for(const k of clues)if(k.state==='out')add(k.y+.7,()=>{const x=(k.x+.5)*S,y=(k.y+.82)*S,no=phase==='tool';if(!no)glow(x,y-S*.35,S*.95,.7);put(c,k.art,x,no?y:y-Math.abs(Math.sin(T*2.4+k.x))*S*.1,u*.62,no?{alpha:.38}:{});if(no)lock(x,y-S*.3)})
+ if(bible)add(bible.y+.86,()=>{const x=(bible.x+.5)*S,y=(bible.y+.9)*S,b=1+Math.sin((bible.pop=Math.max(0,bible.pop-.03))*Math.PI)*.1;if(phase==='edit'&&P.carry)glow(x,y-S*.8,S*1.5,byBible()?.9:.5+.2*Math.sin(T*4));put(c,'bible'+(bible.in.includes(0)?1:0)+(bible.in.includes(1)?1:0),x,y,u*b,{foot:FOOT.case});c.fillStyle='#b0502a';c.textAlign='center';c.textBaseline='middle';c.font=`800 ${S*.17}px Baloo,sans-serif`;c.fillText(bible.in.length+' of 2',x,y-S*.385)})
+ for(const d of deco)add(d.y+.86,()=>put(c,d.k,(d.x+.5)*S,(d.y+.88)*S,u*SIZE[d.k],{foot:FOOT[d.k]}))
+ const nr=playing&&!modal?near():null,nb=playing&&!modal&&!nr&&byBible(),nm=playing&&!modal&&!nr&&!nb&&!byScroll()&&byMentor()
+ if(mentor)add(mentor.y+.86,()=>{const x=(mentor.x+.5)*S,y=(mentor.y+.88)*S;if(nm)glow(x,y-S*.7,S*1.3,.6);put(c,Math.floor(T/2.6)%2?'mentor':'mentor2',x,y,u*SIZE.mentor,{foot:FOOT.mentor})})
+ for(const q of cases)add(q.y+.86,()=>{const x=(q.x+.5)*S,y=(q.y+.9)*S,b=1+Math.sin(q.pop*Math.PI)*.16;if(phase==='edit'&&!P.carry&&!q.gone)glow(x,y-S*.7,S*1.4,.5+.2*Math.sin(T*4));if(nr===q)glow(x,y-S*.7,S*1.5,.8);const show=wing===0&&q.find;put(c,show?'case_show':wing===2?(q.gone?'src_gone':'src_'+q.k+Math.min(2,q.have)):'case_'+q.k+(q.have>=q.need?'_done':''),x,y,u*b,{foot:FOOT.case});if(show)put(c,q.find.art,x,y-S*.79*b,u*.62*b);c.fillStyle=q.have>=q.need?'#2f8f4e':'#b0502a';c.textAlign='center';c.textBaseline='middle';c.font=`800 ${S*.2}px Baloo,sans-serif`;c.fillText(q.gone?'':q.have>=q.need?(wing===2?'Ready!':'Solved!'):q.need>1?`${q.have} of ${q.need}`:'?',x,y-S*.385)})
+ for(const r of readers)add(r.y+.86,()=>{const x=(r.x+.5)*S,y=(r.y+.88)*S+(r.done?-Math.abs(Math.sin(T*5+r.x))*S*.05:0);put(c,'r_'+r.who+(r.done?'_ok':''),x,y,u*SIZE.r,{foot:FOOT.r});const top=y-S*(r.who.startsWith('kid')?1.42:1.68);if(!r.done)put(c,'bubble',x+S*.34,top+S*.16+Math.sin(T*3+r.x)*S*.05,u*.62);else put(c,'bulb',x,top+S*.34,u*.6)})
+ for(const b of bots)add(b.y,()=>put(c,'bot'+(Math.floor(b.f)%4),b.x*S,b.y*S,u*SIZE.bot,{foot:FOOT.bot}))
+ if(playing||P)add(P.y,()=>{const x=P.x*S,y=P.y*S;c.fillStyle='rgba(30,12,4,.28)';c.beginPath();c.ellipse(x,y,S*.34,S*.1,0,0,7);c.fill()
+  let n,rot=0;if(P.hit>0){n='ouch';rot=Math.sin(T*30)*.07}else if(P.cheer>0&&!P.mv)n='cheer';else if(P.mv)n=P.dir+(Math.floor(P.ph*8)%8);else if(P.dir==='b')n='j'+(Math.floor(T*2.5)%4);else if(T-P.seen>7)n='think';else n='i'+(Math.floor(T*2.5)%4)
+  put(c,n,x,y,u*.74,{foot:FOOT.cat,flip:P.dir==='s'&&P.flip&&P.mv,rot,alpha:P.safe>0&&score.bonks&&Math.floor(T*10)%2?.55:1})
+  P.out=(P.out||0)+((nr||nb?1:0)-(P.out||0))*.18;if(P.carry){const o=P.out;if(o>.05)glow(x+S*.72*o,y-S*.72,S*.6,.5*o);put(c,P.carry.art,x+S*.72*o,y-S*(1.72-1.3*o+Math.sin(T*5)*.03),u*(.5+.08*o))}})
+ E.sort((a,b)=>a[0]-b[0]);for(const e of E)e[1]()
+ for(const d of deco)if(d.k==='lamp'){c.globalCompositeOperation='soft-light';glow((d.x+.5)*S,(d.y-.4)*S,S*2.6,.9);c.globalCompositeOperation='source-over'}
+ for(const f of floaters){c.save();c.translate(f.x*S,f.y*S);c.rotate(f.r+f.t*5);c.globalAlpha=1-f.t/f.l;c.fillStyle=f.c;c.fillRect(-S*.05,-S*.05,S*.1,S*.1);c.restore()}
+ const top=(cam.y-VH/2/S+topPad-.42+.56)*S;for(const q of cases)if(phase!=='tool'&&(q.y+.95)*S>top-S*.4)pill((q.x+.5)*S,Math.max((q.y-.78)*S,Math.min(top,(q.y+.6)*S)),q.t,{t2:q.s,bg:q.have>=q.need?'#cdeccd':nr===q?'#ffcf4a':'#fff8e6'})
+ for(const b of bots)if(b.say<0&&playing)pill(Math.max(S*1.2,Math.min(w*S-S*1.2,b.x*S)),(b.y-1.36)*S,BOTTALK[b.line],{fs:S*.15,bg:'#d8fbff'})
+ if(nr)pill(P.x*S,(P.y+.52)*S,ACT+(wing===0?' to put it on display':wing===2?' to add it here':' to put it here'),{bg:'#ffcf4a'});else if(nb)pill(P.x*S,(P.y+.52)*S,ACT+' to put it into the Bible',{bg:'#ffcf4a'});else if(playing&&!modal&&byScroll())pill(P.x*S,(P.y+.52)*S,ACT+' to pick it up',{bg:'#ffcf4a'});else if(nm)pill((mentor.x+.5)*S,(mentor.y-.92)*S,ACT+' to talk',{bg:'#ffcf4a'})
+ if(bible&&phase!=='tool')pill((bible.x+.5)*S,Math.max((bible.y-.78)*S,Math.min((cam.y-VH/2/S+topPad+.14)*S,(bible.y+.6)*S)),(file.tag||file.ref).toUpperCase(),{t2:phase==='edit'?'put the sources in here':phase==='exit'?'one Bible, two sources':'waiting for its sources',bg:nb?'#ffcf4a':'#fff8e6'})
+ if(mentor&&!nm)pill((mentor.x+.5)*S,(mentor.y-.92)*S,'Mentor Scholar',{fs:S*.16})
+ if(phase==='exit'&&!busy){const y=(exit.y-.42)*S-Math.abs(Math.sin(T*4))*S*.16;c.fillStyle='#ffcf4a';c.strokeStyle='#3a2115';c.lineWidth=S*.05;c.lineJoin='round';c.beginPath();const x=(exit.x+.5)*S;c.moveTo(x-S*.13,y-S*.34);c.lineTo(x+S*.13,y-S*.34);c.lineTo(x+S*.13,y-S*.1);c.lineTo(x+S*.3,y-S*.1);c.lineTo(x,y+S*.2);c.lineTo(x-S*.3,y-S*.1);c.lineTo(x-S*.13,y-S*.1);c.closePath();c.stroke();c.fill()}
+ c.setTransform(D,0,0,D,0,0);const px=VW/2+(P.x-cam.x)*S,py=VH/2+(P.y-.7-cam.y)*S,R=Math.max(VW,VH)*.72,g=c.createRadialGradient(px,py,S*2.6,px,py,R);g.addColorStop(0,'rgba(25,10,4,0)');g.addColorStop(1,'rgba(25,10,4,.55)');c.fillStyle=g;c.fillRect(0,0,VW,VH)}
+let lt=0;function loop(t){const dt=Math.min(.05,(t-lt)/1000||0);lt=t;if(artReady&&L){update(dt);aim(1-Math.pow(.0015,dt));draw()}requestAnimationFrame(loop)}
+// ------------------------------------------------ start, help and the end
+const how=()=>`<div class="how"><div><i data-p="clue_library"></i><b>1. Read</b> the text</div><div><i style="background-image:url(${badge('historical')})"></i><b>2. Find</b> the tool</div><div><i data-p="starb"></i><b>3. Crack</b> the case</div></div><p class="ctl">${TOUCH?'Use the arrows, or tap where you want to go.<br>Tap <b>Action</b> to use things.':'Move with the arrow keys, or click where you want to go.<br>Press <b>Space</b> to use things.'}</p>`
+function fillPics(el){for(const i of el.querySelectorAll('[data-p]')){const k=pic(i.dataset.p);k.style.cssText='height:100%;width:auto';i.append(k)}}
+function fresh(){score={first:0,bonks:0,time:0,tools:[]}}
+function title(){
+ fresh();load(0);playing=false
+ const el=card('start-card',`<div class="start"><div><h1>Find the Literary Tools</h1><p>Some Bible texts are hard to understand. But the right tool can crack the case!</p></div>${how()}</div>`,'Start the case',()=>{
+  const m=$('bgMusic');m.volume=.42;m.play().catch(()=>{});playing=true;goWing(0);cat('E3',{now:1})})
+ el.querySelector('.start').prepend(pic('cheer','who'));el.querySelector('.how').classList.add('how');fillPics(el)}
+$('goal').onclick=()=>{if(!modal&&!busy&&playing&&WINGS[wing].tool){textCard()}}
+$('help').onclick=e=>{e.currentTarget.blur();if(modal||busy)return;const el=card('',`<h2>How to play</h2>${how()}<p class="ctl">Lost? ${TOUCH?'Tap <b>Action</b>':'Press <b>Space</b>'} to sniff out the trail.</p><p class="fine">Bible verses are from the NRSVue, except Luke 15:1–2 (NIV).</p>`,'Back to the case');fillPics(el)}
+function win(){
+ playing=false;quiet();const total=WINGS.reduce((n,W)=>n+(W.tool?W.each*W.cases.length+1:6),0),stars=score.first>=total-2&&score.bonks<=3?3:score.first>=total-6?2:1,m=Math.floor(score.time/60),s=String(Math.floor(score.time%60)).padStart(2,'0')
+ const el=card('end',`<div class="row stars"></div><h2>Case closed!</h2><p>Your rank: <b style="font-weight:800;color:#b0502a">${['','Detective in Training','Sharp-Eyed Detective','Master Catective'][stars]}</b></p><div class="bs">${['historical','genre','source'].map(k=>`<img src="${badge(k)}" alt="${TOOLS[k].name}" width="560" height="456">`).join('')}</div><div class="stats"><span>Right on the first try: <b>${score.first} of ${total}</b></span><span>Bonks: <b>${score.bonks}</b></span><span>Time: <b>${m}:${s}</b></span></div>`,'Play again',()=>{$('conf').classList.add('hide');fresh();playing=true;tips.sniff=1;goWing(0)})
+ for(let i=1;i<=3;i++)el.querySelector('.stars').append(pic(i<=stars?'starb':'stare'))
+ const a=document.createElement('a');a.href='games.html';a.className='go alt';a.style.cssText='display:inline-block;text-decoration:none;margin-left:12px';a.textContent='More games';el.append(a)
+ window.bloop&&bloop('level');cat('B3',{after:500,now:1});confetti()}
+function confetti(){if(CALM)return;const k=$('conf'),g=k.getContext('2d');k.classList.remove('hide');k.width=VW;k.height=VH;const p=Array.from({length:150},(_,i)=>({x:Math.random()*VW,y:-Math.random()*VH,v:130+Math.random()*220,r:Math.random()*6,s:7+Math.random()*9,c:['#ffcf4a','#3f7ec8','#9a5ac8','#3fa06a','#ff7a5a'][i%5]}));let t0=performance.now(),last=t0
+ const f=t=>{const d=(t-last)/1000;last=t;g.clearRect(0,0,VW,VH);for(const q of p){q.y+=q.v*d;q.r+=d*4;g.save();g.translate(q.x+Math.sin(q.r)*12,q.y);g.rotate(q.r);g.fillStyle=q.c;g.fillRect(-q.s/2,-q.s/4,q.s,q.s/2);g.restore()}if(t-t0<5200&&!k.classList.contains('hide'))requestAnimationFrame(f);else g.clearRect(0,0,VW,VH)};requestAnimationFrame(f)}
+const BADGE={};for(const k in TOOLS){BADGE[k]=new Image();BADGE[k].src=badge(k)}
+addEventListener('resize',()=>{if(!L)return;size();aim(1)})
+ready.then(async()=>{try{await Promise.race([document.fonts.load('800 20px Baloo'),new Promise(r=>setTimeout(r,1500))])}catch{}
+ L=MAPS[0].rows;M=MAPS[0];L=null;S=80;size();title();size();aim(1);$('fade').classList.remove('on');requestAnimationFrame(loop)})
+window.lib={get s(){return{file,bible,wear,wing,phase,P,clues,cases,readers,bots,score,mentor,modal,busy,playing,T,cam,S,exit,toolAt,deco}},WINGS,solved,textCard,textBox,byBible,byScroll,goWing,load,act,close,win,route,blocked,at,keys,title,tick:update}
+})()
+</script>
+</body>
+</html>
