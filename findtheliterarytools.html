@@ -198,7 +198,7 @@ body.modal #tpad,body.fading #tpad{display:none!important}
 #goal u{white-space:nowrap}
 @media (max-width:400px){#goal small{font-size:11px;letter-spacing:0}#goal u{margin-left:4px}}
 .nb{white-space:nowrap}#ctext u,.why u{text-decoration-thickness:3px;text-underline-offset:3px;text-decoration-color:#c8503a}
-@media (min-width:761px) and (max-height:760px){.reader:not(.mentor) .who{height:116px}.badges button{padding:6px}.badges button img{max-width:158px}.pick{margin-top:8px}.miss .go{margin-top:8px}}
+@media (min-width:761px) and (min-height:561px) and (max-height:760px){.reader:not(.mentor) .who{height:116px}.badges button{padding:6px}.badges button img{max-width:158px}.pick{margin-top:8px}.miss .go{margin-top:8px}}
 </style>
 </head>
 <body>
@@ -231,11 +231,11 @@ const WINGS=[
  {tool:'historical',voice:'G1',sub:'Every text comes from a real time and place.',each:1,ask:'Is this clue biographical, historical, or cultural?',find:'Find 3 clues. Each one lights up part of the text!',hint:'Is it about the author, what was happening, or how people lived?',
   cases:[['bio','BIOGRAPHICAL','about the author'],['hist','HISTORICAL','what was happening then'],['cult','CULTURAL','how people lived and thought']],
   files:[
-   {ref:'Luke 15:1–2',by:'The Gospel of <em 0>Luke</em>, 15:1–2 (NIV)',text:['Now the <em 1>tax collectors and sinners</em> were all gathering around to hear Jesus. But the Pharisees and the teachers of the law muttered, “This man welcomes sinners and <em 2>eats with them</em>.”'],
-    q:'But why is <b>dinner</b> such a big deal? And what’s wrong with tax collectors?',short:'Why is dinner such a big deal?',
+   {ref:'Luke 15:1–2',take:[1,1,2],by:'The Gospel of <em 0>Luke</em>, 15:1–2 (NIV)',text:['Now the <em 1>tax collectors and sinners</em> were all gathering around to hear Jesus. But the <em 3>Pharisees</em> and the teachers of the law muttered, “This man welcomes sinners and <em 2>eats with them</em>.”'],
+    q:'But why is <b>dinner</b> such a big deal? What’s wrong with tax collectors? And who are the Pharisees?',short:'Why is dinner such a big deal?',
     pick:['So what is this text really about?','Jesus welcomes people others looked down on.','Jesus wants a free dinner.','The Pharisees are upset they weren’t invited.'],
     a:'Why? Right after this, he tells stories about a lost sheep, a lost coin, and a lost son. They’re all worth finding, because they all have <b>value</b>.',
-    clues:[[0,'The <u>author</u> of Luke wrote mostly for a Gentile <span class="nb">(non-Jewish)</span> Christian audience.','Some Jewish Christians wouldn’t eat with Gentiles (Galatians 2). So this story told Luke’s first readers that they had a place at the table, too.','quill'],[1,'In that <u>time period</u>, Rome had taken over the land, and tax collectors worked for the rulers.','Many of them also cheated people to get rich. Those are two big reasons they get grouped with “sinners.”','coins'],[2,'In that <u>cultural environment</u>, eating together meant “you belong.”','So this wasn’t just a meal. Eating with “sinners” sent a message about who belongs.','meal']]},
+    clues:[[0,'The <u>author</u> of Luke wrote mostly for a Gentile <span class="nb">(non-Jewish)</span> Christian audience.','Some Jewish Christians wouldn’t eat with Gentiles (Galatians 2). So for Luke’s first readers, this story meant that Gentiles have a place at the table, too.','quill'],[1,'In that <u>time period</u>, Rome had taken over the land, and tax collectors worked for the rulers.','Many tax collectors also cheated people to get rich. Those are two big reasons they get grouped with “sinners.”','coins'],[2,'In that <u>cultural environment</u>, eating together meant “you belong.”','So this wasn’t just a meal. Eating with “sinners” sent a message about who belongs.','meal'],[2,'In that <u>cultural environment</u>, the Pharisees were a Jewish group known for carefully following God’s law.','That included meals. So the Pharisees aren’t just being mean. They think a teacher like Jesus shouldn’t eat with “sinners.”','scroll',0,'',3]]},
    {ref:'Philippians 3:20',by:'<em 0>Paul’s</em> letter to the <em 1>Philippians</em>, 3:20 (NRSVue)',text:['But our <em 2>citizenship</em> is in heaven, and it is from there that we are <em 0>expecting a Savior</em>, the Lord Jesus Christ.'],
     q:'But why does Paul bring up <b>citizenship</b>? And how can it be in heaven?',short:'Why does Paul bring up citizenship?',
     pick:['So what is Paul really saying?','Christians belong to heaven first, even before Rome.','Everyone should move to Rome.','Paul wants to become a Roman citizen.'],
@@ -285,7 +285,7 @@ const READERS=[
 // the Mentor Scholar, when you ask him for help
 const ADVICE={
  tool:()=>`The badge is somewhere in this room. If you’re lost, ${TOUCH?'tap Action':'press Space'} and trust your nose!`,
- clues:()=>P.carry?WINGS[wing].hint:WINGS[wing].find,
+ clues:()=>P.carry?WINGS[wing].hint:findMsg(),
  edit:()=>'You’re the editor now! Put both sources into the <b>Bible</b>.',
  exit:()=>'The door is open. On to the next room, detective!',
  final:()=>'About the author’s world? <b>Historical Criticism</b>.<br>About the kind of writing? <b>Genre Criticism</b>.<br>About older texts put together? <b>Source Criticism</b>.'}
@@ -326,12 +326,14 @@ const keys={},K={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:
 const at=(x,y)=>(L[y]||'')[x]||'#'
 const blocked=(x,y)=>{const k=at(x,y);if(k==='E')return phase!=='exit';return '#123RMB'.includes(k)||deco.some(d=>d.x===x&&d.y===y)}
 const spot=(x,y)=>({x:x+.5,y:y+.72})
+const takes=(W,f)=>f.take||W.cases.map(()=>W.each) // how many clues each shelf needs for this text
+const findMsg=()=>WINGS[wing].find.replace(/\d/,clues.length)
 function load(i){
  wing=i;M=MAPS[i];L=M.rows;const W=WINGS[i];phase=W.tool?'tool':'final';clues=[];cases=[];readers=[];floaters=[];trail=null;exit=null;toolAt=null;bible=null;dress(['cat','soldier','bard','cat'][i])
  deco=M.decor.map(([k,x,y])=>({k,x,y}));bots=M.bots.map((p,n)=>({p,i:0,dir:1,...spot(...p[0]),f:n*1.3,say:n*2.1+3,line:n}))
  let start;const spots=[],rs=[]
  L.forEach((r,y)=>[...r].forEach((k,x)=>{if(k==='S')start=spot(x,y);if(k==='T')toolAt={x,y};if(k==='M')mentor={x,y,met:false};if(k==='c')spots.push([x,y]);if(k==='B')bible={x,y,pop:0,in:[]};if(k==='E')exit={x,y};if(k==='R')rs.push([x,y]);if('123'.includes(k)){const q=W.cases[+k-1];cases[+k-1]={x,y,k:q[0],t:q[1],s:q[2],need:W.each,have:0,pop:0}}}))
- if(W.tool){if(playing)seenFile[i]=seenFile[i]==null?0:(seenFile[i]+1)%W.files.length;file=W.files[seenFile[i]||0];if(i===2)labRef=file.ref;const ps=shuffle(spots),pickd=W.cases.flatMap((_,n)=>shuffle(file.clues.filter(q=>q[0]===n)).sort((a,b)=>(b[4]||0)-(a[4]||0)).slice(0,W.each));clues=shuffle(pickd).map((q,n)=>({c:q[0],t:q[1],why:q[2],x3:q[3],ref:q[5],art:'clue_'+(i===0?q[3]:M.id),x:ps[n][0],y:ps[n][1],state:'out',tries:0}))}
+ if(W.tool){if(playing)seenFile[i]=seenFile[i]==null?0:(seenFile[i]+1)%W.files.length;file=W.files[seenFile[i]||0];if(i===2)labRef=file.ref;const ps=shuffle(spots),pickd=W.cases.flatMap((_,n)=>shuffle(file.clues.filter(q=>q[0]===n)).sort((a,b)=>(b[4]||0)-(a[4]||0)).slice(0,takes(W,file)[n]));cases.forEach((q,n)=>q.need=takes(W,file)[n]);clues=shuffle(pickd).map((q,n)=>({c:q[0],e:q[6]??q[0],t:q[1],why:q[2],x3:q[3],ref:q[5],art:q[3]==='scroll'?'roll_one':'clue_'+(i===0?q[3]:M.id),x:ps[n][0],y:ps[n][1],state:'out',tries:0}))}
  else{const qs=shuffle(['historical','genre','source'].flatMap(t=>shuffle(READERS.filter(q=>q[0]===t&&q[6]!==labRef)).slice(0,2))),who=shuffle(FOLK);readers=rs.map(([x,y],n)=>({x,y,who:who[n],q:qs[n],done:false,tries:0,wait:0}))}
  P={x:start.x,y:start.y,dir:'f',flip:false,ph:0,mv:false,carry:null,path:null,goal:null,cheer:0,hit:0,safe:1.5,seen:T};shake=0
  build();cam.x=P.x;cam.y=P.y;aim(1);hud()}
@@ -389,7 +391,7 @@ function act(){
 const mark=(h,o={})=>h.replace(/<em (\d)>/g,(_,n)=>`<em class="${o.src?'s'+n+' ':''}${o.lit&&o.lit.includes(+n)?'lit':o.hide?'':'dim'}${o.fresh===+n?' fresh':''}">`)
 const textBox=(texts,refs,o={})=>`<div class="text n${texts.length}">${texts.map((t,i)=>`<blockquote><p>${mark(t,o)}</p><cite>${mark(refs[i]||'',o)}</cite></blockquote>`).join('')}</div>`
 const plain=h=>h.replace(/<[^>]+>/g,'')
-const found=()=>clues.filter(k=>k.state==='in').map(k=>k.c)
+const found=()=>clues.filter(k=>k.state==='in').map(k=>k.e)
 function theText(o={}){ // this room's text
  if(wing===1){const k=clues.find(k=>k.c===0);return textBox([k.t],[k.ref],{lit:k.state==='in'?[0]:[]})}
  if(wing===2)return textBox(file.text,file.at,phase==='tool'?{hide:1}:{lit:[0,1],src:1})
@@ -403,7 +405,7 @@ function place(q){
  if(cases.indexOf(q)===k.c){q.have++;q.pop=1;k.state='in';P.carry=null;P.cheer=.9;if(k.tries===1)score.first++;window.bloop&&bloop();burst(q.x+.5,q.y+.3)
   q.find=k;const left=clues.filter(z=>z.state!=='in').length;cat('yes',{after:180});busy=true
   if(bible){toast('Yes! '+k.why,'',4800);if(left)busy=false;else setTimeout(()=>{busy=false;phase='edit';hud();talk(['You rebuilt two sources! But how did they end up in one Bible? You’re the <b>editor</b> now. Put them together!'],'I’m on it!')},3400)}
-  else setTimeout(()=>{busy=false;const el=card('case lit',`<small class="kick">${wing===1?W3(k.c):['Biographical','Historical','Cultural'][k.c]+' context'}</small>${wing===1?textBox([k.t],[k.ref],{lit:[0],fresh:0}):theText({fresh:k.c})}<p class="why">${wing===1?'':`<b>${k.t}</b> `}${k.why}</p>`,left?(wing===1?'Next book':'Next clue'):'Crack the case!',()=>{left||solved()})},650)}
+  else setTimeout(()=>{busy=false;const el=card('case lit',`<small class="kick">${wing===1?W3(k.c):['Biographical','Historical','Cultural'][k.c]+' context'}</small>${wing===1?textBox([k.t],[k.ref],{lit:[0],fresh:0}):theText({fresh:k.e})}<p class="why">${wing===1?'':`<b>${k.t}</b> `}${k.why}</p>`,left?(wing===1?'Next book':'Next clue'):'Crack the case!',()=>{left||solved()})},650)}
  else{P.carry=null;k.state='out';k.back=1;P.cheer=0;fx.no();named('wrongSound');burst(P.x,P.y-1.4,8);toast(`Not that one! ${WINGS[wing].hint} Go get it again!`,'no',5600)}
  hud()}
 function openDoor(){phase='exit';busy=true;hud();setTimeout(()=>{fx.door();burst(exit.x+.5,exit.y+.9,26);wing===2||cat('B10',{now:1});busy=false;hud();toast('The Mentor Scholar unlocked the door!','',3200)},500)}
@@ -421,7 +423,7 @@ function solved(){
   if(tries===1)score.first++;window.bloop&&bloop();cat('yes',{after:150,now:1});el.querySelector('h2').textContent='Case solved!';el.querySelector('.msg').remove()
   el.querySelector('.opts').outerHTML=`<p class="ans"><b>${right}</b> ${file.a}</p>`;const g=document.createElement('button');g.className='go';g.textContent='Open the door';g.onclick=close;el.append(g);modal.t=Date.now();modal.done=openDoor})}
 function takeTool(){phase='clues';score.tools.push(WINGS[wing].tool);P.path=null;fx.tool();const W=WINGS[wing],k=W.tool,t=TOOLS[k],o=OUTFIT[k];named(t.sound);dress(o[0]);P.cheer=1.2;burst(P.x,P.y-.7,34)
- const el=card('tool',`<div class="got"><img src="${badge(k)}" alt="${t.name} badge" width="560" height="456"></div><h2>${t.name}</h2><p class="q">It asks: ${t.ask}</p><p>${t.def}</p><p class="wear"><b>New outfit:</b> ${o[1]}!</p>`,'Try it out!',()=>{hud();const i=document.querySelector(`#tray [data-k=${k}]`);i&&(i.classList.remove('pop'),i.offsetWidth,i.classList.add('pop'));toast(W.find,'tip',5200)})
+ const el=card('tool',`<div class="got"><img src="${badge(k)}" alt="${t.name} badge" width="560" height="456"></div><h2>${t.name}</h2><p class="q">It asks: ${t.ask}</p><p>${t.def}</p><p class="wear"><b>New outfit:</b> ${o[1]}!</p>`,'Try it out!',()=>{hud();const i=document.querySelector(`#tray [data-k=${k}]`);i&&(i.classList.remove('pop'),i.offsetWidth,i.classList.add('pop'));toast(findMsg(),'tip',5200)})
  el.querySelector('.got').append(pic('cheer','who'));hud()}
 // he can't collect anything until he has the tool, and the outfit that comes with it
 let lockT=-9;function locked(){if(T-lockT<4)return;lockT=T;fx.no();const k=WINGS[wing].tool;toast(`Locked! Find the ${TOOLS[k].name} badge first.`,'tip',3000)}
@@ -520,7 +522,7 @@ function draw(){
  for(const d of deco)add(d.y+.86,()=>put(c,d.k,(d.x+.5)*S,(d.y+.88)*S,u*SIZE[d.k],{foot:FOOT[d.k]}))
  const nr=playing&&!modal?near():null,nb=playing&&!modal&&!nr&&byBible(),nm=playing&&!modal&&!nr&&!nb&&!byScroll()&&byMentor()
  if(mentor)add(mentor.y+.86,()=>{const x=(mentor.x+.5)*S,y=(mentor.y+.88)*S;if(nm)glow(x,y-S*.7,S*1.3,.6);put(c,Math.floor(T/2.6)%2?'mentor':'mentor2',x,y,u*SIZE.mentor,{foot:FOOT.mentor})})
- for(const q of cases)add(q.y+.86,()=>{const x=(q.x+.5)*S,y=(q.y+.9)*S,b=1+Math.sin(q.pop*Math.PI)*.16;if(phase==='edit'&&!P.carry&&!q.gone)glow(x,y-S*.7,S*1.4,.5+.2*Math.sin(T*4));if(nr===q)glow(x,y-S*.7,S*1.5,.8);const show=wing===0&&q.find;put(c,show?'case_show':wing===2?(q.gone?'src_gone':'src_'+q.k+Math.min(2,q.have)):'case_'+q.k+(q.have>=q.need?'_done':''),x,y,u*b,{foot:FOOT.case});if(show)put(c,q.find.art,x,y-S*.79*b,u*.62*b);c.fillStyle=q.have>=q.need?'#2f8f4e':'#b0502a';c.textAlign='center';c.textBaseline='middle';c.font=`800 ${S*.2}px Baloo,sans-serif`;c.fillText(q.gone?'':q.have>=q.need?(wing===2?'Ready!':'Solved!'):q.need>1?`${q.have} of ${q.need}`:'?',x,y-S*.385)})
+ for(const q of cases)add(q.y+.86,()=>{const x=(q.x+.5)*S,y=(q.y+.9)*S,b=1+Math.sin(q.pop*Math.PI)*.16;if(phase==='edit'&&!P.carry&&!q.gone)glow(x,y-S*.7,S*1.4,.5+.2*Math.sin(T*4));if(nr===q)glow(x,y-S*.7,S*1.5,.8);const show=wing===0&&q.find&&q.have>=q.need;put(c,show?'case_show':wing===2?(q.gone?'src_gone':'src_'+q.k+Math.min(2,q.have)):'case_'+q.k+(q.have>=q.need?'_done':''),x,y,u*b,{foot:FOOT.case});if(show)put(c,q.find.art,x,y-S*.79*b,u*.62*b);c.fillStyle=q.have>=q.need?'#2f8f4e':'#b0502a';c.textAlign='center';c.textBaseline='middle';c.font=`800 ${S*.2}px Baloo,sans-serif`;c.fillText(q.gone?'':q.have>=q.need?(wing===2?'Ready!':'Solved!'):q.need>1?`${q.have} of ${q.need}`:'?',x,y-S*.385)})
  for(const r of readers)add(r.y+.86,()=>{const x=(r.x+.5)*S,y=(r.y+.88)*S+(r.done?-Math.abs(Math.sin(T*5+r.x))*S*.05:0);put(c,'r_'+r.who+(r.done?'_ok':''),x,y,u*SIZE.r,{foot:FOOT.r});const top=y-S*(r.who.startsWith('kid')?1.42:1.68);if(!r.done)put(c,'bubble',x+S*.34,top+S*.16+Math.sin(T*3+r.x)*S*.05,u*.62);else put(c,'bulb',x,top+S*.34,u*.6)})
  for(const b of bots)add(b.y,()=>put(c,'bot'+(Math.floor(b.f)%4),b.x*S,b.y*S,u*SIZE.bot,{foot:FOOT.bot}))
  if(playing||P)add(P.y,()=>{const x=P.x*S,y=P.y*S;c.fillStyle='rgba(30,12,4,.28)';c.beginPath();c.ellipse(x,y,S*.34,S*.1,0,0,7);c.fill()
@@ -550,7 +552,7 @@ function title(){
 $('goal').onclick=()=>{if(!modal&&!busy&&playing&&WINGS[wing].tool){textCard()}}
 $('help').onclick=e=>{e.currentTarget.blur();if(modal||busy)return;const el=card('',`<h2>How to play</h2>${how()}<p class="ctl">Lost? ${TOUCH?'Tap <b>Action</b>':'Press <b>Space</b>'} to sniff out the trail.</p><p class="fine">Bible verses are from the NRSVue, except Luke 15:1–2 (NIV).</p>`,'Back to the case');fillPics(el)}
 function win(){
- playing=false;quiet();const total=WINGS.reduce((n,W)=>n+(W.tool?W.each*W.cases.length+1:6),0),stars=score.first>=total-2&&score.bonks<=3?3:score.first>=total-6?2:1,m=Math.floor(score.time/60),s=String(Math.floor(score.time%60)).padStart(2,'0')
+ playing=false;quiet();const total=WINGS.reduce((n,W,i)=>n+(W.tool?takes(W,W.files[seenFile[i]||0]).reduce((a,b)=>a+b)+1:6),0),stars=score.first>=total-2&&score.bonks<=3?3:score.first>=total-6?2:1,m=Math.floor(score.time/60),s=String(Math.floor(score.time%60)).padStart(2,'0')
  const el=card('end',`<div class="row stars"></div><h2>Case closed!</h2><p>Your rank: <b style="font-weight:800;color:#b0502a">${['','Detective in Training','Sharp-Eyed Detective','Master Catective'][stars]}</b></p><div class="bs">${['historical','genre','source'].map(k=>`<img src="${badge(k)}" alt="${TOOLS[k].name}" width="560" height="456">`).join('')}</div><div class="stats"><span>Right on the first try: <b>${score.first} of ${total}</b></span><span>Bonks: <b>${score.bonks}</b></span><span>Time: <b>${m}:${s}</b></span></div>`,'Play again',()=>{$('conf').classList.add('hide');fresh();playing=true;tips.sniff=1;goWing(0)})
  for(let i=1;i<=3;i++)el.querySelector('.stars').append(pic(i<=stars?'starb':'stare'))
  const a=document.createElement('a');a.href='games.html';a.className='go alt';a.style.cssText='display:inline-block;text-decoration:none;margin-left:12px';a.textContent='More games';el.append(a)
