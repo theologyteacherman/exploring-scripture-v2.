@@ -420,6 +420,7 @@
       if (item.id === currentTarget) {
         notThatOne.pause();
         step++;
+        window.bloop && bloop(step === gameData.length ? 'level' : '');
         btn.disabled = true;
         
         // Reveal Image
@@ -496,5 +497,5 @@
 
     init();
   </script>
-<script src="gamemusic.js?v=3" data-song="music/assets/audio/catective-strings-1.mp3"></script></body>
+<script src="gamemusic.js?v=3" data-song="music/assets/audio/catective-strings-1.mp3"></script><script src="bloop.js"></script></body>
 </html>

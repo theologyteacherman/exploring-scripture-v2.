@@ -391,7 +391,7 @@ function handleInteraction() {
             if(s.id === p.id && dist(player.x, player.y, s.x + s.w/2, s.y + s.h/2) < 60) {
                 p.x = s.x; p.y = s.y; p.placed = true;
                 player.carrying = null; placed = true; score++;
-                AudioSys.playTone(880, 'square', 0.1); 
+                window.bloop && bloop(score === totalPieces ? 'level' : '');
                 document.getElementById('score-display').innerText = score + "/" + totalPieces;
                 break;
             }
@@ -591,5 +591,5 @@ initLevel(0);
 requestAnimationFrame(loop);
 
 </script>
-<script src="touchpad.js" data-keys="left,right,up,down,space" data-space="Action"></script></body>
+<script src="touchpad.js" data-keys="left,right,up,down,space" data-space="Action"></script><script src="bloop.js"></script></body>
 </html>

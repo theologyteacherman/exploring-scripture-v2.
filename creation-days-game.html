@@ -416,6 +416,7 @@
       selectedFilling = null;
 
       matches += 1;
+      window.bloop && bloop(matches === 3 ? 'level' : '');
       scoreEl.textContent = matches;
 
       if (matches === 3) {
@@ -453,5 +454,5 @@
 
   renderCards();
 </script>
-<script id=phonewords>if(matchMedia("(pointer:coarse)").matches){document.querySelector('.howto').innerHTML='👉 <strong>How to play:</strong> Tap one card on the left and one on the right. If they belong together, they jump up into the chart. Rebuild all three pairs to uncover the hidden meaning of the story.'}</script><script src="gamemusic.js?v=3" data-song="music/assets/audio/catective-strings-2.mp3" data-in=".top-bar"></script></body>
+<script id=phonewords>if(matchMedia("(pointer:coarse)").matches){document.querySelector('.howto').innerHTML='👉 <strong>How to play:</strong> Tap one card on the left and one on the right. If they belong together, they jump up into the chart. Rebuild all three pairs to uncover the hidden meaning of the story.'}</script><script src="gamemusic.js?v=3" data-song="music/assets/audio/catective-strings-2.mp3" data-in=".top-bar"></script><script src="bloop.js"></script></body>
 </html>

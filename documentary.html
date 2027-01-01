@@ -378,6 +378,7 @@ function handleNodeClick(id, nodeElement) {
       correctCountEl.textContent = score;
     }
     feedbackEl.textContent = "Correct!";
+    window.bloop && bloop(score === QUESTIONS.length ? 'level' : '');
     feedbackEl.className = "feedback correct";
     nodeElement.classList.remove("wrong-flash");
     nodeElement.classList.add("correct-flash");
@@ -440,5 +441,5 @@ function createConfetti() {
 createNodes();
 </script>
 
-<script id=phonewords>if(matchMedia("(pointer:coarse)").matches){document.getElementById('question').textContent='Tap "New Clue" to start, then tap the source it describes.'}</script><script src="gamemusic.js?v=3" data-song="music/assets/audio/catective-strings-1.mp3"></script></body>
+<script id=phonewords>if(matchMedia("(pointer:coarse)").matches){document.getElementById('question').textContent='Tap "New Clue" to start, then tap the source it describes.'}</script><script src="gamemusic.js?v=3" data-song="music/assets/audio/catective-strings-1.mp3"></script><script src="bloop.js"></script></body>
 </html>
