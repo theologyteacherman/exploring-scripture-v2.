@@ -186,6 +186,11 @@
       display: flex; justify-content: center; align-items: center; font-size: 2.5rem; 
       filter: drop-shadow(0 0 10px white);
     }
+    .projectile.bounced { filter: drop-shadow(0 0 6px #00ffff) drop-shadow(0 0 16px #00ffff); transform: scale(-1.25, 1.25); }
+    .projectile.wide { opacity: .55; }
+    .shield-fill.empty { background: #f97316; box-shadow: 0 0 15px #f97316; }
+    #shield-word { font: 700 12px/1 'Cinzel', serif; letter-spacing: 1.5px; color: #7df9ff; margin-top: 5px; text-shadow: 0 1px 3px #000; }
+    @media (pointer:coarse) and (max-width: 700px) { #shield-word { font-size: 24px; } }
     .hit-flash { filter: brightness(10) sepia(1) hue-rotate(-50deg) saturate(5) !important; }
     
     .damage-text {
@@ -358,7 +363,7 @@
       <h2>Level 1: Creation by Violence</h2>
       <p style="text-align:center; color:#94a3b8;">
         Use <strong>Arrow Keys</strong> to fly. <strong>Spacebar</strong> to Attack.
-        <br><strong style="color:#00ffff">Hold SHIFT or Z for Divine Shield</strong>. (You cannot shoot while shielding).
+        <br><strong style="color:#00ffff">Hold SHIFT or Z for Divine Shield</strong>. Some fireballs bounce back at Tiamat! But the shield runs out, so let it recharge.
       </p>
       
       <div class="canvas-shell" id="level1-container">
@@ -367,6 +372,7 @@
             <span class="hud-label" style="color:#4ade80;">MARDUK</span>
             <div class="health-bar"><div id="marduk-health" class="health-fill" style="width:100%;"></div></div>
             <div class="shield-bar"><div id="marduk-shield-bar" class="shield-fill"></div></div>
+            <div id="shield-word">SHIELD</div>
           </div>
           <div style="width:40%; text-align:right;">
             <span class="hud-label" style="color:#f87171;">TIAMAT</span>
@@ -511,7 +517,7 @@
         level1: { 
             active: false, 
             bullets: [], 
-            marduk: {x:50, y:200, hp:600, max:600, shieldActive: false}, 
+            marduk: {x:50, y:200, hp:600, max:600, shieldActive: false, energy: 100, empty: false}, 
             tiamat: {x:600, y:100, hp:1500, max:1500, dir:1, timer:0}, 
             keys: {up:false, down:false, space:false, shield:false, cd:0} 
         },
@@ -544,7 +550,9 @@
         showScreen('level1-screen');
         fitArena();
         state.level1.active = true;
+        state.level1.bullets.forEach(b => b.el.remove());
         state.level1.bullets = [];
+        state.level1.marduk.energy = 100; state.level1.marduk.empty = false;
         state.level1.marduk.hp = 600;
         state.level1.tiamat.hp = 1500;
         document.getElementById('tiamat-boss').classList.remove('enraged');
@@ -572,7 +580,15 @@
         const k = state.level1.keys;
         const playerContainer = document.getElementById('marduk-player');
         const aura = document.getElementById('player-shield-aura');
-        if (k.shield) {
+        // the shield runs down while it is up, and has to recharge. if it runs all the way out, it stays off until the bar is back to 40%
+        if (s.empty && s.energy >= 40) s.empty = false;
+        const up = k.shield && !s.empty;
+        s.energy = Math.max(0, Math.min(100, s.energy + (up ? -0.7 : 0.35)));
+        if (up && s.energy <= 0) { s.empty = true; spawnDamageText(s.x - 20, s.y - 20, "SHIELD EMPTY!"); sfx.error(); }
+        const bar = document.getElementById('marduk-shield-bar');
+        bar.style.width = s.energy + '%'; bar.classList.toggle('empty', s.empty);
+        document.getElementById('shield-word').textContent = s.empty ? 'RECHARGING…' : 'SHIELD';
+        if (up) {
             s.shieldActive = true;
             aura.classList.add('active');
             playerContainer.classList.add('shield-active');
@@ -616,30 +632,38 @@
         // Bullets
         for(let i = s.bullets.length - 1; i >= 0; i--) {
             let b = s.bullets[i];
-            b.x += b.type === 'player' ? 12 : -10;
+            b.x += b.type === 'enemy' ? -10 : b.type === 'miss' ? 8 : 12;
+            if(b.vy) b.y += b.vy;
+            if(b.type === 'back') b.y += Math.max(-6, Math.min(6, (s.tiamat.y + 130 - b.y) * 0.08)); // heads for Tiamat
             b.el.style.left = b.x + 'px';
             b.el.style.top = b.y + 'px';
             
-            if(b.x < -50 || b.x > 1200) { b.el.remove(); s.bullets.splice(i,1); continue; }
+            if(b.x < -50 || b.x > 1200 || b.y < -80 || b.y > 620) { b.el.remove(); s.bullets.splice(i,1); continue; }
             
             // Player Hits Boss
-            if(b.type === 'player' && checkCol(b, s.tiamat, 300)) {
+            if((b.type === 'player' || b.type === 'back') && checkCol(b, s.tiamat, 300)) {
+                const hurt = b.type === 'back' ? 40 : 10;
                 b.el.remove(); s.bullets.splice(i,1);
-                s.tiamat.hp -= 10;
+                s.tiamat.hp -= hurt;
                 sfx.hit();
-                spawnDamageText(s.tiamat.x + 50, s.tiamat.y + 50, "-10");
+                spawnDamageText(s.tiamat.x + 50, s.tiamat.y + 50, "-" + hurt);
                 flashHit('t-img');
                 spawnParticle(s.tiamat.x + 100, s.tiamat.y + 100); 
                 if(s.tiamat.hp <= 0) winLevel1();
             } 
             // Boss Hits Player
             else if(b.type === 'enemy' && checkCol(b, s.marduk, 120)) {
-                b.el.remove(); s.bullets.splice(i,1);
-                // SHIELD CHECK - UNLIMITED
+                // SHIELD CHECK: blocked fireballs bounce off. half of them fly back and hit Tiamat, the rest go wide
                 if (s.marduk.shieldActive) {
-                    spawnDamageText(s.marduk.x, s.marduk.y, "BLOCKED");
-                    sfx.error();
+                    if (!s.bounce || !s.bounce.length) s.bounce = Math.random() < .5 ? [1, 0, 1, 0] : [0, 1, 1, 0];
+                    const back = s.bounce.pop();
+                    b.type = back ? 'back' : 'miss'; b.vy = back ? 0 : (Math.random() < .5 ? -9 : 9);
+                    b.x = s.marduk.x + 130; b.el.classList.add(back ? 'bounced' : 'wide');
+                    s.marduk.energy = Math.max(0, s.marduk.energy - 8);
+                    spawnDamageText(s.marduk.x, s.marduk.y, back ? "BOUNCED BACK!" : "BLOCKED");
+                    back ? sfx.shoot() : sfx.error();
                 } else {
+                    b.el.remove(); s.bullets.splice(i,1);
                     s.marduk.hp -= 20;
                     sfx.hit();
                     flashHit('m-img');
@@ -858,5 +882,5 @@
         }
     }
 </script>
-<style>#tpad{display:none!important}body:has(#level1-screen.active):not(:has(.overlay-backdrop.active)) #tpad{display:flex!important}</style><script src="touchpad.js" data-keys="up,down,space,shield" data-space="Attack"></script><script id=phonewords>if(matchMedia("(pointer:coarse)").matches){document.querySelector('#level1-screen p').innerHTML='Fly up and down with the arrows. Tap or hold <strong>Attack</strong>.<br><strong style="color:#00ffff">Hold Shield to block</strong>. (You cannot attack while shielding.)';const v=document.getElementById('verse-text');v.textContent=v.textContent.trim()}</script></body>
+<style>#tpad{display:none!important}body:has(#level1-screen.active):not(:has(.overlay-backdrop.active)) #tpad{display:flex!important}</style><script src="touchpad.js" data-keys="up,down,space,shield" data-space="Attack"></script><script id=phonewords>if(matchMedia("(pointer:coarse)").matches){document.querySelector('#level1-screen p').innerHTML='Fly up and down with the arrows. Tap or hold <strong>Attack</strong>.<br><strong style="color:#00ffff">Hold Shield to block</strong>. Some fireballs bounce back at Tiamat! But the shield runs out, so let it recharge.';const v=document.getElementById('verse-text');v.textContent=v.textContent.trim()}</script></body>
 </html>

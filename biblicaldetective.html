@@ -315,6 +315,7 @@ function drawParticles() {
 let gameState = 'title';
 let currentLevel = 0;
 let deaths = 0;
+let hearts = 2; // the bugs have to get him twice
 let score = 0;
 let levelData = null;
 let player = null;
@@ -345,6 +346,7 @@ function initLevel(idx) {
     };
     levelEnemies = levelData.enemies.map(e => ({...e, startX: e.x}));
     invincibleTimer = 60;
+    hearts = 2;
     particles.length = 0;
 }
 
@@ -559,6 +561,7 @@ function update() {
                         spawnParticles(P.x + P.w/2, P.y + P.h, '#FFD700', 5);
                     }
                 } else {
+                    if (hearts > 1) { bugBite(P, e); break; }
                     loseLife(); return;
                 }
             } else {
@@ -583,8 +586,35 @@ function update() {
     updateParticles();
 }
 
+// the first bite only hurts: he loses a heart, hops back, and blinks for two seconds
+function bugBite(P, e) {
+    hearts--;
+    window.catSay ? catSay('hurt', {now: 1}) : playDeathClip();
+    spawnParticles(P.x + PLAYER_W/2, P.y + PLAYER_H/2, '#FF4444', 12);
+    if (!P.climbing) { P.vy = -6; P.onGround = false; P.x = Math.max(0, Math.min(900 - P.w, P.x + (P.x + P.w/2 < e.x + e.w/2 ? -26 : 26))); }
+    invincibleTimer = 120;
+    biteNote = 110;
+}
+let biteNote = 0;
+
+function drawHearts() {
+    const u = BIG ? 5 : 3, rows = ['0110110', '1111111', '1111111', '0111110', '0011100', '0001000'];
+    for (let h = 0; h < 2; h++) {
+        ctx.fillStyle = h < hearts ? '#FF4D6D' : '#3a3a4a';
+        rows.forEach((r, y) => [...r].forEach((c, x) => { if (c === '1') ctx.fillRect(12 + h * u * 9 + x * u, (BIG ? 54 : 46) + y * u, u, u); }));
+    }
+    if (biteNote > 0) {
+        biteNote--;
+        ctx.textAlign = 'center'; ctx.font = mono(18, 28, 1);
+        const x = Math.max(BIG ? 150 : 100, Math.min(900 - (BIG ? 150 : 100), player.x + PLAYER_W/2)), y = player.y - 16;
+        ctx.lineWidth = 5; ctx.strokeStyle = '#0a0a1a'; ctx.strokeText('Ow! One heart left!', x, y);
+        ctx.fillStyle = '#FFFFFF'; ctx.fillText('Ow! One heart left!', x, y); ctx.textAlign = 'left';
+    }
+}
+
 function loseLife() {
     deaths++;
+    hearts = 2; biteNote = 0;
     if (window.catSay && Math.random() < .65) catSay('hurt',{now:1}); else if (!window.gameSound || window.gameSound.on) { window.catHush && catHush(); playDeathClip(); }
     spawnParticles(player.x + PLAYER_W/2, player.y + PLAYER_H/2, '#FF4444', 20);
     player.x = levelData.playerStart.x;
@@ -618,6 +648,7 @@ function draw() {
     drawPlayer();
     drawParticles();
     drawHUD();
+    drawHearts();
 
     if (gameState === 'levelComplete') drawLevelComplete();
 }

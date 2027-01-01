@@ -173,6 +173,11 @@ let bgClouds = [];
 let keys = {};
 let shake = 0;
 let handY = H + 300; 
+let dying = null;      // {kind:'fire'|'water', t} while he burns or sinks
+let bits = [];         // smoke, sparks, drops and bubbles
+const SEA = H - 52, TOP = 34, LOW = H - 34, WARN = 170;
+const heat = () => Math.max(0, Math.min(1, 1 - (player.y - TOP) / WARN));       // 0 = fine, 1 = on fire
+const wet = () => Math.max(0, Math.min(1, 1 - (LOW - player.y) / WARN));        // 0 = fine, 1 = under water
 
 // Physics
 const GRAVITY = 0.25; 
@@ -200,6 +205,16 @@ const AudioSys = {
         o.start(); o.stop(this.ctx.currentTime + dur);
     }
 };
+
+// a puff of noise: fire crackle, a splash, a sizzle
+let hiss;
+function noise(type, freq, dur, vol, to) {
+    const a = AudioSys.ctx; if(a.state === 'suspended') a.resume();
+    if(!hiss) { hiss = a.createBuffer(1, a.sampleRate * 2, a.sampleRate); const d = hiss.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime;
+    s.buffer = hiss; f.type = type; f.frequency.setValueAtTime(freq, t); if(to) f.frequency.exponentialRampToValueAtTime(to, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0005, t + dur); s.connect(f).connect(g).connect(a.destination); s.start(t, Math.random()); s.stop(t + dur);
+}
 
 // --- INITIALIZATION ---
 function init() {
@@ -275,12 +290,45 @@ function startGame() {
 // --- LOGIC ---
 
 function jump() {
-    if(!running || endingPhase > 0) return; 
+    if(!running || dying || endingPhase > 0) return; 
     player.dy = LIFT;
     AudioSys.playTone(300, 'square', 0.1, 0.1);
 }
 
+function die(kind) {
+    dying = { kind, t: 0 }; bgMusic.pause(); shake = 16;
+    if(kind === 'fire') { player.dy = -1; noise('bandpass', 900, 1.8, 0.5, 300); }
+    else { player.dy = 2.2; noise('lowpass', 2600, 1.1, 0.7, 250); for(let i = 0; i < 46; i++) bits.push({ k: 'drop', x: player.x + (Math.random() - .5) * 50, y: SEA, vx: (Math.random() - .5) * 9, vy: -4 - Math.random() * 10, r: 2 + Math.random() * 5, life: 1 }); }
+}
+
+function updateBits() {
+    for(let i = bits.length - 1; i >= 0; i--) {
+        const b = bits[i]; b.x += b.vx; b.y += b.vy;
+        if(b.k === 'drop') { b.vy += 0.35; b.life -= 0.015; if(b.y > SEA + 4 && b.vy > 0) b.life = 0; }
+        else if(b.k === 'bubble') { b.x += Math.sin(b.y / 9) * .6; b.life -= 0.012; if(b.y < SEA + 6) b.life = 0; }
+        else { b.r += b.k === 'smoke' ? 0.35 : -0.05; b.life -= b.k === 'smoke' ? 0.02 : 0.03; }
+        if(b.life <= 0 || b.r <= 0) bits.splice(i, 1);
+    }
+}
+
+function updateDying() {
+    const d = dying; d.t++;
+    if(d.kind === 'fire') {
+        player.dy += 0.09; player.y += player.dy; player.rotation += 0.09;
+        for(let i = 0; i < 3; i++) bits.push({ k: 'spark', x: player.x + (Math.random() - .5) * 30, y: player.y, vx: (Math.random() - .5) * 3, vy: -1 - Math.random() * 4, r: 3 + Math.random() * 5, life: 1 });
+        bits.push({ k: 'smoke', x: player.x, y: player.y - 20, vx: -1 + Math.random(), vy: -2, r: 8, life: 1 });
+        if(d.t % 14 === 0) noise('highpass', 1800, 0.12, 0.12);
+    } else {
+        player.dy = Math.max(0.35, player.dy * 0.96); player.y = Math.min(H - 14, player.y + player.dy * .6); player.rotation += 0.03;
+        if(d.t % 4 === 0) bits.push({ k: 'bubble', x: player.x + (Math.random() - .5) * 24, y: player.y, vx: 0, vy: -0.7 - Math.random(), r: 2 + Math.random() * 5, life: 1 });
+        if(d.t % 16 === 0) AudioSys.playTone(160 + Math.random() * 160, 'sine', 0.12, 0.12);
+    }
+    if(d.t === 105) d.kind === 'fire' ? fail("Burned by Ambition (Too High).", "YOU CAUGHT FIRE!") : fail("Lost in Despair (Too Low).", "YOU DROWNED!");
+}
+
 function update() {
+    if(running || dying) updateBits();
+    if(dying) { if(dying.t < 105) updateDying(); return; }
     if(!running) return;
 
     // --- HOVER MODE (Before First Jump) ---
@@ -376,8 +424,19 @@ function update() {
             if(c.x < -20 || c.taken) collectibles.splice(i, 1);
         }
 
-        if(player.y < 30) fail("Burned by Ambition (Too High).");
-        if(player.y > H - 30) fail("Lost in Despair (Too Low).");
+        // too close to the sun: he smokes, sizzles and sparks. too close to the sea: the waves splash him
+        const hot = heat(), low = wet();
+        if(hot > 0) {
+            if(Math.random() < hot * .7) bits.push({ k: 'smoke', x: player.x - 8, y: player.y - 12, vx: -3, vy: -1, r: 4 + hot * 4, life: 1 });
+            if(Math.random() < hot * hot) bits.push({ k: 'spark', x: player.x + (Math.random() - .5) * 30, y: player.y, vx: -3, vy: -1 - Math.random() * 2, r: 2 + Math.random() * 4, life: 1 });
+            if(frameCount % 9 === 0) noise('highpass', 3200, 0.16, 0.02 + hot * .1);
+        }
+        if(low > 0) {
+            if(Math.random() < low * .6) bits.push({ k: 'drop', x: player.x + (Math.random() - .3) * 70, y: SEA, vx: -2 + Math.random() * 2, vy: -4 - low * 6 * Math.random(), r: 2 + Math.random() * 3, life: 1 });
+            if(frameCount % 22 === 0) noise('lowpass', 900, 0.4, 0.03 + low * .13, 300);
+        }
+        if(player.y < TOP) die('fire');
+        else if(player.y > LOW) die('water');
 
         distance += SPEED;
         document.getElementById('dist-display').innerText = Math.floor(distance);
@@ -390,8 +449,9 @@ function update() {
     });
 }
 
-function fail(reason) {
+function fail(reason, title) {
     running = false;
+    document.getElementById('fail-title').innerText = title || 'FAILED';
     bgMusic.pause();
     bgMusic.currentTime = 0;
     shake = 20;
@@ -419,6 +479,8 @@ function draw() {
         ctx.translate((Math.random()-0.5)*shake, (Math.random()-0.5)*shake);
         shake *= 0.9; if(shake < 0.5) shake = 0;
     }
+
+    if(endingPhase === 0) drawSun();
 
     // BG Clouds
     ctx.fillStyle = endingPhase > 0 ? "rgba(255, 255, 255, 0.8)" : "rgba(255, 255, 255, 0.4)";
@@ -451,8 +513,10 @@ function draw() {
         
         ctx.font = "20px 'Orbitron'";
         ctx.textAlign = "left";
-        ctx.fillStyle = "rgba(255, 69, 0, 0.5)"; ctx.fillText("PRIDE (SUN)", W/2 - 60, 30);
-        ctx.fillStyle = "rgba(0, 0, 128, 0.5)"; ctx.fillText("DESPAIR (ABYSS)", W/2 - 80, H - 15);
+        drawSea();
+        ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.font = "bold 20px 'Orbitron'";
+        ctx.lineWidth = 5; ctx.strokeStyle = "#7a1500"; ctx.strokeText("PRIDE (SUN)", W/2 - 60, 30); ctx.fillStyle = "#fff"; ctx.fillText("PRIDE (SUN)", W/2 - 60, 30);
+        ctx.fillStyle = "#fff"; ctx.fillText("DESPAIR (SEA)", W/2 - 80, H - 12);
     }
 
     // PRESS SPACE HINT
@@ -475,20 +539,81 @@ function draw() {
         ctx.shadowBlur = 0;
     }
 
+    const hot = endingPhase ? 0 : dying ? +(dying.kind === 'fire') : physicsStarted ? heat() : 0, low = endingPhase ? 0 : dying ? +(dying.kind === 'water') : physicsStarted ? wet() : 0;
+    drawBits(['smoke']);
+    ctx.save();
+    if(dying && dying.kind === 'fire') drawFlames(player.x, player.y, 1.25);
+    else if(hot > .55) drawFlames(player.x, player.y, (hot - .4) * .9);
+    if(dying && dying.kind === 'water') ctx.globalAlpha = Math.max(.25, 1 - dying.t / 130);
+
     ctx.translate(player.x, player.y);
     ctx.rotate(player.rotation);
 
     if(soulImg.complete && soulImg.naturalWidth > 0) {
         ctx.drawImage(soulImg, -25, -25, 50, 50);
     } else {
-        ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
+        ctx.fillStyle = hot ? `rgb(255, ${255 - hot * 150 | 0}, ${255 - hot * 225 | 0})` : low ? `rgb(${255 - low * 110 | 0}, ${255 - low * 50 | 0}, 255)` : "rgba(255, 255, 255, 0.8)";
         ctx.beginPath(); ctx.ellipse(-10, -5, 20, 10, -0.2, 0, Math.PI*2); ctx.ellipse(10, -5, 20, 10, 0.2, 0, Math.PI*2); ctx.fill();
         ctx.shadowBlur = 15; ctx.shadowColor = "gold";
         ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI*2); ctx.fill();
         ctx.shadowBlur = 0;
     }
+    ctx.restore();
+    if(dying && dying.kind === 'fire') { ctx.globalAlpha = .8; drawFlames(player.x, player.y + 16, .42); }
+    drawBits(['spark', 'drop', 'bubble']);
+    drawWarning(hot, low);
 
     ctx.restore();
+}
+
+function drawSun() {
+    const t = Date.now() / 1000, x = W * .78, y = -50, p = 1 + Math.sin(t * 3) * .03;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(t * .1);
+    ctx.fillStyle = 'rgba(255, 215, 0, .28)';
+    for(let i = 0; i < 14; i++) { ctx.rotate(Math.PI / 7); ctx.beginPath(); ctx.moveTo(-22, 150); ctx.lineTo(0, 250 * p); ctx.lineTo(22, 150); ctx.fill(); }
+    ctx.restore();
+    const g = ctx.createRadialGradient(x, y, 30, x, y, 165 * p); g.addColorStop(0, '#fffbe0'); g.addColorStop(.6, '#ffd21f'); g.addColorStop(.86, '#ff8a00'); g.addColorStop(1, 'rgba(255, 90, 0, 0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 165 * p, 0, 7); ctx.fill();
+}
+
+function drawSea() {
+    const t = Date.now() / 1000, big = physicsStarted && !dying ? wet() : 0;
+    [['rgba(64, 140, 214, .75)', -12, 1.1, 60], ['rgba(24, 84, 168, .85)', -2, -1.5, 47], ['rgba(8, 40, 104, .9)', 14, 1.9, 38]].forEach(([c, dy, v, len]) => {
+        ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, H);
+        for(let x = 0; x <= W + 12; x += 12) ctx.lineTo(x, SEA + dy + Math.sin(x / len + t * v) * (6 + big * 7));
+        ctx.lineTo(W + 12, H); ctx.fill();
+    });
+}
+
+function drawFlames(x, y, s) {
+    [['#ff3b00', 1], ['#ff9500', .72], ['#ffe94a', .42]].forEach(([c, k], n) => {
+        ctx.fillStyle = c; ctx.globalAlpha = .9;
+        for(const o of [-17, 17, 0]) { const h = (o ? 34 : 58) * (1 + Math.random() * .5) * s * k, w = 17 * s * k; ctx.beginPath(); ctx.moveTo(x + o * s - w, y + 8); ctx.quadraticCurveTo(x + o * s - w, y - h * .4, x + o * s + (Math.random() - .5) * 12, y - h); ctx.quadraticCurveTo(x + o * s + w, y - h * .4, x + o * s + w, y + 8); ctx.quadraticCurveTo(x + o * s, y + 46 * s * k, x + o * s - w, y + 8); ctx.fill(); }
+    });
+    ctx.globalAlpha = 1;
+}
+
+function drawBits(kinds) {
+    for(const b of bits) {
+        if(!kinds.includes(b.k)) continue;
+        ctx.globalAlpha = Math.max(0, b.life) * (b.k === 'smoke' ? .55 : 1);
+        ctx.beginPath(); ctx.arc(b.x, b.y, Math.max(.5, b.r), 0, 7);
+        if(b.k === 'bubble') { ctx.strokeStyle = '#dff4ff'; ctx.lineWidth = 2; ctx.stroke(); }
+        else { ctx.fillStyle = b.k === 'smoke' ? '#3a3230' : b.k === 'spark' ? (b.life > .6 ? '#ffe94a' : '#ff6a00') : '#dff4ff'; ctx.fill(); }
+    }
+    ctx.globalAlpha = 1;
+}
+
+// the whole screen glows hot or goes cold, and words say which way to fly
+function drawWarning(hot, low) {
+    const v = Math.max(hot, low); if(v <= 0) return;
+    const g = hot ? ctx.createLinearGradient(0, 0, 0, H * .6) : ctx.createLinearGradient(0, H, 0, H * .4), c = hot ? '255, 60, 0' : '0, 20, 90';
+    g.addColorStop(0, `rgba(${c}, ${v * .6})`); g.addColorStop(1, `rgba(${c}, 0)`); ctx.fillStyle = g; ctx.fillRect(-30, -30, W + 60, H + 60);
+    if(v > .25) {
+        const y = hot ? 175 : H - 165; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = "900 " + (40 + Math.sin(Date.now() / 90) * 2) + "px 'Orbitron'";
+        const words = dying ? (hot ? "YOU\u2019RE ON FIRE!" : "YOU\u2019RE DROWNING!") : hot ? 'TOO HOT! FLY LOWER!' : 'TOO LOW! FLY HIGHER!';
+        ctx.lineWidth = 9; ctx.lineJoin = 'round'; ctx.strokeStyle = hot ? '#5a0d00' : '#04123f'; ctx.strokeText(words, W/2, y); ctx.fillStyle = hot ? '#ffe94a' : '#bfe6ff'; ctx.fillText(words, W/2, y);
+    }
 }
 
 function drawCloudShape(x, y, w, h) {

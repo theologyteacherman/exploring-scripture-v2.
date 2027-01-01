@@ -212,7 +212,7 @@ const AudioSys = {
 };
 
 const LEVELS = [
-    { type:"WAR", bg:"HEAVEN", title:"1. WAR IN HEAVEN", quote:"I saw Satan fall like lightning from heaven.", cite:"LUKE 10:18", desc:"Use your sword (SPACE) to knock demons into the CENTRAL GATE at the bottom. Strike from ABOVE to spike them down!", controls:"ARROWS: Fly | SPACE: Sword Strike" },
+    { type:"WAR", bg:"HEAVEN", title:"1. WAR IN HEAVEN", quote:"I saw Satan fall like lightning from heaven.", cite:"LUKE 10:18", desc:"Use your sword (SPACE) to knock the demons out through HEAVEN’S GATE at the bottom. Strike from ABOVE to spike them down!", controls:"ARROWS: Fly | SPACE: Sword Strike" },
     { type:"DODGE", bg:"GARDEN", title:"2. THE FATHER OF LIES", quote:"You will not certainly die... you will be like God.", cite:"GENESIS 3:4-5", desc:"Dodge the Serpent's lies (Red). Stay true.", controls:"ARROWS: Dodge" }
 ];
 
@@ -277,10 +277,47 @@ const Sprites = {
         drawCloudRect(0, h-WALL, left, WALL); // Bottom Left
         drawCloudRect(right, h-WALL, w-right, WALL); // Bottom Right
 
-        ctx.shadowBlur = 20; ctx.shadowColor = 'gold'; ctx.fillStyle = "gold"; 
-        ctx.fillRect(left-20, h-200, 20, 200); ctx.fillRect(right, h-200, 20, 200); 
-        ctx.shadowBlur = 0; ctx.fillStyle = "#000"; ctx.fillRect(left, h-20, gateWidth, 20); 
+        // the way out: a dark drop with arrows pointing down
+        const pit = ctx.createLinearGradient(0, h-70, 0, h); pit.addColorStop(0, 'rgba(40,0,20,0)'); pit.addColorStop(.6, 'rgba(60,0,20,.75)'); pit.addColorStop(1, '#120006');
+        ctx.fillStyle = pit; ctx.fillRect(left, h-70, gateWidth, 70);
+        const t = performance.now() / 600 % 1; ctx.strokeStyle = '#ff5a36'; ctx.lineWidth = 7; ctx.lineCap = ctx.lineJoin = 'round';
+        for (const dx of [-95, 0, 95]) { const y = h - 46 + t * 16; ctx.globalAlpha = 1 - t * .7; ctx.beginPath(); ctx.moveTo(w/2 + dx - 16, y); ctx.lineTo(w/2 + dx, y + 15); ctx.lineTo(w/2 + dx + 16, y); ctx.stroke(); }
+        ctx.globalAlpha = 1;
+        if (!this.gateArt) this.gateArt = this.paintGate(gateWidth);
+        ctx.drawImage(this.gateArt, w/2 - 380, h - 330);
         ctx.restore();
+    },
+
+    // Heaven's Gate, painted once: pearl pillars, a golden arch with its name on it, and two open doors
+    paintGate: function(gw) {
+        const c = document.createElement('canvas'); c.width = 760; c.height = 330; const x = c.getContext('2d'), m = 380, L = m - gw/2, R = m + gw/2, B = 330;
+        const gold = (y0, y1) => { const g = x.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#fff3b0'); g.addColorStop(.35, '#ffd23f'); g.addColorStop(1, '#c98a00'); return g; };
+        x.lineJoin = x.lineCap = 'round';
+        // open doors, swung out to each side
+        for (const s of [-1, 1]) {
+            const a = s < 0 ? L - 40 : R + 40, b = a + s * 92, top = q => 118 + 34 * q, bot = q => B - 8 + 10 * q;
+            x.strokeStyle = '#8a5a00'; x.lineWidth = 9; const bars = () => { for (let i = 0; i <= 5; i++) { const q = i / 5, px = a + (b - a) * q; x.beginPath(); x.moveTo(px, top(q)); x.lineTo(px, bot(q)); x.stroke(); } for (const k of [.1, .55, .9]) { x.beginPath(); x.moveTo(a, top(0) + (bot(0) - top(0)) * k); x.lineTo(b, top(1) + (bot(1) - top(1)) * k); x.stroke(); } };
+            bars(); x.strokeStyle = gold(110, B); x.lineWidth = 5; bars();
+            for (let i = 0; i <= 5; i++) { const q = i / 5, px = a + (b - a) * q; x.fillStyle = '#ffd23f'; x.strokeStyle = '#8a5a00'; x.lineWidth = 2; x.beginPath(); x.moveTo(px, top(q) - 17); x.lineTo(px + 6, top(q) - 2); x.lineTo(px - 6, top(q) - 2); x.closePath(); x.fill(); x.stroke(); }
+        }
+        // pillars
+        for (const px of [L - 44, R]) {
+            const g = x.createLinearGradient(px, 0, px + 44, 0); g.addColorStop(0, '#d9d3e6'); g.addColorStop(.4, '#ffffff'); g.addColorStop(1, '#b9b1cc');
+            x.fillStyle = g; x.strokeStyle = '#8b7fa8'; x.lineWidth = 3; x.fillRect(px + 4, 112, 36, B - 112); x.strokeRect(px + 4, 112, 36, B - 112);
+            x.strokeStyle = 'rgba(139,127,168,.45)'; x.lineWidth = 2; for (const q of [14, 22, 30]) { x.beginPath(); x.moveTo(px + q, 124); x.lineTo(px + q, B - 26); x.stroke(); }
+            x.fillStyle = gold(96, 116); x.strokeStyle = '#8a5a00'; x.lineWidth = 3; x.fillRect(px - 4, 98, 52, 16); x.strokeRect(px - 4, 98, 52, 16); x.fillRect(px - 4, B - 22, 52, 20); x.strokeRect(px - 4, B - 22, 52, 20);
+            const o = x.createRadialGradient(px + 15, 74, 2, px + 22, 80, 20); o.addColorStop(0, '#fff'); o.addColorStop(1, '#cfc4e6'); x.shadowColor = '#fff6c0'; x.shadowBlur = 22; x.fillStyle = o; x.beginPath(); x.arc(px + 22, 80, 18, 0, 7); x.fill(); x.shadowBlur = 0; x.strokeStyle = '#8b7fa8'; x.stroke();
+        }
+        // arch with the name on it
+        const arch = (w0, col) => { x.strokeStyle = col; x.lineWidth = w0; x.beginPath(); x.moveTo(L - 6, 104); x.quadraticCurveTo(m, -14, R + 6, 104); x.stroke(); };
+        x.shadowColor = '#ffe27a'; x.shadowBlur = 26; arch(54, '#8a5a00'); x.shadowBlur = 0; arch(48, '#ffd23f'); arch(38, '#fff8dc');
+        const word = "HEAVEN\u2019S GATE"; x.font = "900 27px 'Orbitron', sans-serif"; x.fillStyle = '#7a4b00'; x.textAlign = 'center'; x.textBaseline = 'middle';
+        const P = t => [(1-t)*(1-t)*(L-6) + 2*(1-t)*t*m + t*t*(R+6), (1-t)*(1-t)*104 + 2*(1-t)*t*-14 + t*t*104], pts = []; let len = 0; for (let i = 0; i <= 400; i++) { const p = P(i/400); if (i) len += Math.hypot(p[0]-pts[i-1][0], p[1]-pts[i-1][1]); pts.push([p[0], p[1], len]); }
+        const ws = [...word].map(ch => x.measureText(ch).width + 2), tot = ws.reduce((a, b) => a + b); let at = (len - tot) / 2;
+        [...word].forEach((ch, i) => { const d = at + ws[i]/2; at += ws[i]; const k = pts.findIndex(p => p[2] >= d), p = pts[k], n = pts[Math.min(400, k + 3)], o = pts[Math.max(0, k - 3)]; x.save(); x.translate(p[0], p[1] + 1); x.rotate(Math.atan2(n[1]-o[1], n[0]-o[0])); x.fillText(ch, 0, 0); x.restore(); });
+        // a cross on top
+        x.fillStyle = gold(0, 40); x.strokeStyle = '#8a5a00'; x.lineWidth = 2; x.beginPath(); x.rect(m - 4, 0, 8, 28); x.rect(m - 12, 7, 24, 7); x.fill();
+        return c;
     },
 
     // --- LEVEL 2: TREE OF KNOWLEDGE ---
@@ -489,7 +526,7 @@ const Game = {
             upHud(s.score, s.max, "DEMONS CAST OUT");
             if(s.score >= s.max) { s.phase = 1; s.enemies = []; s.enemies.push({x:W/2, y:200, vx:150, vy:0, hp:10, boss:true, w:80, h:80}); AudioSys.sfx.fall(); }
         } else {
-            upHud(0,0, "PUSH SATAN THROUGH THE GATES!", true);
+            document.getElementById('hud-score').innerText = 'PUSH SATAN OUT OF HEAVEN’S GATE!';
         }
 
         for(let i = s.enemies.length-1; i>=0; i--) {
